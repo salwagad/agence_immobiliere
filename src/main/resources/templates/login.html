@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏛 Agence Immobilière</div>
+    <nav>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/}">Accueil</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <div class="formulaire-boite">
+        <h1>Connexion</h1>
+
+        <p class="info" th:if="${param.deconnecte}">
+            Vous avez été déconnecté avec succès.
+        </p>
+
+        <p class="info" th:if="${succes}" th:text="${succes}">
+            Opération réussie.
+        </p>
+
+        <p class="erreur" th:if="${param.error}">
+            Identifiants invalides — réessayez (3 tentatives maximum).
+        </p>
+
+        <p class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</p>
+
+        <form th:action="@{/login}" method="post">
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email"
+                   placeholder="client@exemple.tn" required autofocus>
+
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="password"
+                   placeholder="••••••••" required>
+
+            <button type="submit">Se connecter</button>
+        </form>
+
+        <p class="aide">
+            Pas encore de compte ? <a th:href="@{/inscription}">Créer un compte</a>
+            (propriétaire ou client)
+        </p>
+
+        <p class="aide">
+            Rôles : <strong>PROPRIÉTAIRE</strong> (publie et gère ses annonces) ·
+            <strong>CLIENT</strong> (recherche et contacte le vendeur) ·
+            <strong>ADMIN</strong> (comptes et modération)
+        </p>
+    </div>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+</body>
+</html>

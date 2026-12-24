@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${bien.titre} + ' — Agence immobilière'">Fiche du bien</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏛 Agence Immobilière</div>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/assistant}">🤖 Assistant</a>
+        <a th:if="${connecte and estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${connecte}" th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:if="${connecte and estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:if="${!connecte}" th:href="@{/login}">Connexion</a>
+        <a th:if="${connecte}" th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <p class="fil"><a th:href="@{/recherche}">← Retour aux résultats</a></p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <div class="fiche">
+        <div class="fiche-tete">
+            <h1 th:text="${bien.titre}">Titre</h1>
+            <span class="statut" th:text="${bien.statut}">DISPONIBLE</span>
+        </div>
+
+        <!-- ====== BADGES ====== -->
+        <div class="badges-fiche">
+            <span class="badge-fiche badge-nouveau" th:if="${bien.estNouvelle()}">🆕 NOUVEAU</span>
+            <span class="badge-fiche badge-coeur" th:if="${bien.coupDeCoeur}">❤️ Coup de cœur</span>
+            <span class="badge-fiche badge-verifie" th:if="${bien.verifiee}">✅ Annonce vérifiée</span>
+            <span class="badge-fiche badge-baisse" th:if="${prixEnBaisse}">💸 Prix en baisse</span>
+            <span class="badge-fiche badge-fiable"
+                  th:classappend="${exactitude.score >= 80} ? 'score-haut' : (${exactitude.score >= 55} ? 'score-moyen' : 'score-bas')"
+                  th:text="'🔍 ' + ${exactitude.score} + '/100 — ' + ${exactitude.niveau()}">Score</span>
+        </div>
+
+        <!-- ====== GALERIE DE PHOTOS ====== -->
+        <div class="galerie" th:if="${!bien.photos.isEmpty()}">
+            <img class="photo-principale" id="photo-grande"
+                 th:src="@{'/uploads/' + ${bien.photos[0]}}" alt="Photo du bien">
+            <div class="miniatures">
+                <img class="vignette" th:each="p, it : ${bien.photos}"
+                     th:src="@{'/uploads/' + ${p}}" th:data-idx="${it.index}"
+                     th:classappend="${it.index == 0} ? 'vignette-active'" alt="Photo">
+            </div>
+        </div>
+
+        <p class="prix">
+            <strong th:text="${#numbers.formatDecimal(bien.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+            <span class="prix-m2" th:if="${bien.prixParM2() > 0}"
+                  th:text="${#numbers.formatDecimal(bien.prixParM2(), 1, 'POINT', 0, 'COMMA')} + ' DT/m²'">0</span>
+        </p>
+
+        <p class="caracteristiques">
+            <span th:text="${bien.surface}">0</span> m² ·
+            <span th:text="${bien.nbPieces}">0</span> pièce(s) ·
+            <span th:if="${bien.nbSallesBain != null}">
+                <span th:text="${bien.nbSallesBain}">0</span> s. bain ·
+            </span>
+            <span th:if="${bien.etage != null}">
+                <span th:text="${bien.etage}">0</span><sup>e</sup> étage ·
+            </span>
+            <span th:if="${bien.anneeConstruction != null}">
+                constr. <span th:text="${bien.anneeConstruction}">0</span> ·
+            </span>
+            <span th:text="${bien.typeBien}">TYPE</span> ·
+            Réf. <span th:text="${bien.id}">1</span>
+            <span th:if="${bien.vues > 0}" class="compteur-vues">👁 <span th:text="${bien.vues}">0</span> vues</span>
+        </p>
+
+        <!-- ====== RADAR DE PRIX ====== -->
+        <div class="radar-box" th:if="${radar.moyenneVille() > 0}">
+            <h2>📊 Radar de prix</h2>
+            <p class="radar-verdict"
+               th:classappend="${radar.estBonneAffaire()} ? 'bonne-affaire'
+                            : (${radar.estSurpeuple()} ? 'cher' : 'correct')"
+               th:text="${radar.verdict()}">Verdict</p>
+            <p class="aide">
+                Votre bien : <strong th:text="${#numbers.formatDecimal(radar.prixM2(), 1, 'POINT', 0, 'COMMA')}">0</strong> DT/m² ·
+                Marché de <span th:text="${bien.adresse.ville}">Ville</span> :
+                <strong th:text="${#numbers.formatDecimal(radar.moyenneVille(), 1, 'POINT', 0, 'COMMA')}">0</strong> DT/m²
+            </p>
+        </div>
+
+        <p class="adresse">📍 <span th:text="${bien.adresse.formatComplete()}">Adresse</span></p>
+
+        <!-- ====== CARTE DE LA POSITION EXACTE ====== -->
+        <div class="bloc-carte" th:if="${bien.aLocalisation()}">
+            <h2>🗺️ Localisation exacte</h2>
+            <div id="carte-fiche" class="carte-fiche"></div>
+        </div>
+
+        <!-- ====== ÉQUIPEMENTS ====== -->
+        <div class="equipements" th:if="${!bien.equipements.isEmpty()}">
+            <h2>✨ Équipements et atouts</h2>
+            <div class="grille-equipements">
+                <span class="etag-equipement" th:each="e : ${bien.equipements}" th:text="${e}">Ascenseur</span>
+            </div>
+        </div>
+
+        <p class="description" th:text="${bien.description}">Description</p>
+
+        <!-- ====== SCORE D'EXACTITUDE (ANTI-FRAUDE) ====== -->
+        <div class="exactitude-box">
+            <h2>🔍 Exactitude de l'annonce</h2>
+            <div class="jauge"><div class="jauge-remplie"
+                                    th:style="'width:' + ${exactitude.score} + '%'"
+                                    th:classappend="${exactitude.score >= 80} ? 'jauge-haut'
+                                                 : (${exactitude.score >= 55} ? 'jauge-moyen' : 'jauge-bas')"></div></div>
+            <p><strong th:text="${exactitude.score} + '/100 — ' + ${exactitude.niveau()}">Niveau</strong></p>
+            <ul class="liste-criteres">
+                <li th:each="c : ${exactitude.criteres}"
+                    th:classappend="${c.estSatisfait()} ? 'ok' : 'ko'">
+                    <span th:text="${c.estSatisfait()} ? '✅' : '❌'">✓</span>
+                    <span th:text="${c.libelle()}">Critère</span>
+                    <span class="pts" th:text="${c.obtenus()} + '/' + ${c.points()} + ' pts'">0</span>
+                </li>
+            </ul>
+            <p class="aide" th:if="${memesSignalements > 0}">
+                🚩 <span th:text="${memesSignalements}">0</span> signalement(s)
+                déjà reçu(s) sur cette annonce — vérifiez bien avant d'acheter.
+            </p>
+        </div>
+
+        <!-- ====== HISTORIQUE DU PRIX ====== -->
+        <div class="historique-box" th:if="${!historiquePrix.isEmpty()}">
+            <h2>💹 Évolution du prix</h2>
+            <canvas id="courbe-prix" height="90"></canvas>
+            <p class="aide" th:if="${prixEnBaisse}">
+                💸 Le prix a baissé depuis la publication — bonne affaire !
+            </p>
+        </div>
+
+        <!-- ====== SIMULATEUR DE MENSUALITE ====== -->
+        <div class="simulateur-box">
+            <h2>🏦 Simulateur de mensualité</h2>
+            <p class="aide">Estimez votre crédit avant d'appeler le vendeur.</p>
+            <div class="ligne-simulateur">
+                <label>Apport (DT)
+                    <input type="number" id="apport" value="0" min="0"></label>
+                <label>Durée (années)
+                    <input type="number" id="duree" value="20" min="1" max="30"></label>
+                <label>Taux (%)
+                    <input type="number" id="taux" value="7" step="0.1" min="0"></label>
+                <button type="button" onclick="calculerMensualite()">Calculator</button>
+            </div>
+            <p class="resultat-simulateur" id="resultat-simulateur"></p>
+        </div>
+
+        <!-- ====== CONTACT DIRECT ====== -->
+        <div class="contact-box" th:if="${bien.statut.name() == 'DISPONIBLE'}">
+            <h2>📞 Contacter le propriétaire</h2>
+            <p class="proprietaire">
+                <span th:text="${bien.proprietaire.nom}">Nom</span>
+            </p>
+
+            <div class="actions">
+                <a class="btn-appel" th:href="'tel:' + ${bien.telephone}">
+                    📞 Appeler <span th:text="${bien.telephone}">00000000</span>
+                </a>
+
+                <a class="btn-whatsapp" th:if="${bien.lienWhatsApp() != null}"
+                   th:href="${bien.lienWhatsApp()}" target="_blank" rel="noopener">
+                    🟢 WhatsApp
+                </a>
+
+                <a class="btn-principal" th:if="${peutEcrire}"
+                   th:href="@{/messages/bien/{id}(id=${bien.id}, avec=${bien.proprietaire.id})}">
+                    💬 Envoyer un message
+                </a>
+
+                <a class="btn-principal" th:if="${moi == null}"
+                   th:href="@{/login}">
+                    💬 Envoyer un message (connexion)
+                </a>
+
+                <span class="info" th:if="${estProprietaireDeLAnnonce}">
+                    C'est votre annonce — vous êtes le vendeur.
+                </span>
+            </div>
+
+            <p class="aide">
+                Discutez directement avec le propriétaire : appelez-le,
+                écrivez-lui sur WhatsApp ou envoyez-lui un message ici.
+                Si vous vous mettez d'accord, le propriétaire retire
+                lui-même l'annonce.
+            </p>
+        </div>
+
+        <!-- ====== FAVORI + SIGNALEMENT ====== -->
+        <div class="actions-secondaires">
+            <form th:if="${connecteFiche}" th:action="@{/biens/{id}/favori(id=${bien.id})}" method="post">
+                <button type="submit" class="btn-favori"
+                        th:text="${estFavori} ? '⭐ Retirer des favoris' : '☆ Ajouter aux favoris'">Favori</button>
+            </form>
+            <a class="btn-comparer" th:if="${!estProprietaireDeLAnnonce}"
+               th:href="@{/comparateur(ids=${bien.id})}">⚖️ Comparer cette annonce</a>
+        </div>
+
+        <div class="signalement-box" th:if="${connecteFiche and !estProprietaireDeLAnnonce}">
+            <details>
+                <summary>🚩 Signaler une annonce suspecte</summary>
+                <form th:action="@{/biens/{id}/signaler(id=${bien.id})}" method="post">
+                    <div class="champ">
+                        <label>Motif</label>
+                        <select name="motif" required>
+                            <option th:each="m : ${motifs}" th:value="${m}"
+                                    th:text="${m}">PRIX_SUSPECT</option>
+                        </select>
+                    </div>
+                    <div class="champ">
+                        <label>Précisions (optionnel)</label>
+                        <textarea name="commentaire" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn-signaler">Envoyer le signalement</button>
+                </form>
+            </details>
+        </div>
+
+        <div class="actions">
+            <span class="indispo" th:if="${bien.statut.name() != 'DISPONIBLE'}">
+                Cette annonce n'est plus disponible — elle a été retirée
+                par le propriétaire (affaire conclue ou annonce retirée).
+            </span>
+        </div>
+    </div>
+
+    <h2 class="titre-section" th:if="${!memesVille.isEmpty()}">
+        Autres biens à <span th:text="${bien.adresse.ville}">Ville</span>
+    </h2>
+    <div class="grille">
+        <a class="bien lien-bien" th:each="m : ${memesVille}" th:href="@{/biens/{id}(id=${m.id})}">
+            <h3 th:text="${m.titre}">Titre</h3>
+            <p class="prix">
+                <strong th:text="${#numbers.formatDecimal(m.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+            </p>
+            <p class="caracteristiques">
+                <span th:text="${m.surface}">0</span> m² ·
+                <span th:text="${m.nbPieces}">0</span> pièce(s)
+            </p>
+        </a>
+    </div>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+<script th:inline="javascript">
+    // ---- Galerie photos ----
+    document.querySelectorAll('.vignette').forEach(v => {
+        v.addEventListener('click', () => {
+            document.getElementById('photo-grande').src = v.src;
+            document.querySelectorAll('.vignette').forEach(x => x.classList.remove('vignette-active'));
+            v.classList.add('vignette-active');
+        });
+    });
+
+    // ---- Simulateur de mensualite ----
+    const prixBien = /*[[${bien.prix}]]*/ 0;
+    function calculerMensualite() {
+        const apport = +document.getElementById('apport').value || 0;
+        const duree = +document.getElementById('duree').value || 20;
+        const taux = (+document.getElementById('taux').value || 0) / 100;
+        const capital = Math.max(0, prixBien - apport);
+        const n = duree * 12;
+        const i = taux / 12;
+        const mens = i === 0 ? capital / n : capital * i / (1 - Math.pow(1 + i, -n));
+        const total = mens * n;
+        document.getElementById('resultat-simulateur').innerHTML =
+            '💰 Mensualité estimée : <strong>' + Math.round(mens).toLocaleString('fr-FR')
+            + ' DT/mois</strong> sur ' + duree + ' ans · Coût total du crédit : <strong>'
+            + Math.round(total - capital).toLocaleString('fr-FR') + ' DT</strong>'
+            + '<br><span class="aide">Capital emprunté : ' + Math.round(capital).toLocaleString('fr-FR')
+            + ' DT — indicatif, hors assurance et frais de dossier.</span>';
+    }
+    calculerMensualite();
+</script>
+
+<!-- Carte de la position exacte (si renseignee) -->
+<script th:if="${bien.aLocalisation()}" th:inline="javascript">
+    const latBien = /*[[${bien.latitude}]]*/ 0;
+    const lngBien = /*[[${bien.longitude}]]*/ 0;
+    const titreBien = /*[[${bien.titre}]]*/ '';
+    const adresseBien = /*[[${bien.adresse.formatComplete()}]]*/ '';
+    const carteFiche = L.map('carte-fiche').setView([latBien, lngBien], 14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(carteFiche);
+    L.marker([latBien, lngBien]).addTo(carteFiche)
+        .bindPopup('<strong>' + titreBien + '</strong><br>' + adresseBien).openPopup();
+</script>
+
+<!-- Courbe d'evolution du prix -->
+<script th:if="${!historiquePrix.isEmpty()}" th:inline="javascript">
+    (function () {
+        const canvas = document.getElementById('courbe-prix');
+        if (!canvas) return;
+        const prix = /*[[${prixHistorique}]]*/ [];
+        const dates = /*[[${datesHistorique}]]*/ [];
+        if (prix.length < 2) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width = Math.max(300, canvas.offsetWidth * 2);
+        const h = canvas.height = 180;
+        const min = Math.min(...prix) * 0.95, max = Math.max(...prix) * 1.05;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#2b6cb0'; ctx.lineWidth = 4; ctx.beginPath();
+        prix.forEach((p, k) => {
+            const x = 30 + k * (w - 60) / Math.max(1, prix.length - 1);
+            const y = h - 30 - ((p - min) / (max - min || 1)) * (h - 60);
+            k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        prix.forEach((p, k) => {
+            const x = 30 + k * (w - 60) / Math.max(1, prix.length - 1);
+            const y = h - 30 - ((p - min) / (max - min || 1)) * (h - 60);
+            ctx.fillStyle = '#2b6cb0'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+            ctx.fillStyle = '#1a365d'; ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(Math.round(p) + ' DT', x - 34, y - 16);
+            ctx.fillStyle = '#666'; ctx.font = '16px sans-serif';
+            ctx.fillText(dates[k] || '', x - 34, h - 6);
+        });
+    })();
+</script>
+
+</body>
+</html>

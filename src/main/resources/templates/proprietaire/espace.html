@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes annonces — Espace propriétaire</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏠 Espace propriétaire</div>
+    <nav>
+        <a th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:href="@{/recherche}">Voir le site</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>Mes annonces</h1>
+    <p class="sous-titre">
+        Vous publiez vous-même vos offres : les acheteurs vous contactent
+        directement (appel, WhatsApp, message). Quand l'affaire est conclue,
+        vous marquez l'annonce <strong>louée</strong> ou <strong>vendue</strong>
+        et elle quitte la recherche.
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <!-- Statistiques personnelle -->
+    <div class="stats" th:if="${!annonces.isEmpty()}">
+        <div class="stat">
+            <span class="valeur" th:text="${annonces.size()}">0</span>
+            <span class="libelle">Annonces</span>
+        </div>
+        <div class="stat stat-ok">
+            <span class="valeur" th:text="${totalVues}">0</span>
+            <span class="libelle">Vues cumulées</span>
+        </div>
+        <div class="stat stat-attente">
+            <span class="valeur" th:text="${messagesRecus}">0</span>
+            <span class="libelle">Messages reçus</span>
+        </div>
+        <div class="stat stat-loue">
+            <span class="valeur" th:text="${coupsDeCoeur}">0</span>
+            <span class="libelle">Coups de cœur</span>
+        </div>
+    </div>
+
+    <p>
+        <a class="btn-principal" th:href="@{/proprietaire/biens/new}">
+            ＋ Publier une annonce
+        </a>
+    </p>
+
+    <p class="vide" th:if="${annonces.isEmpty()}">
+        Vous n'avez encore publié aucune annonce.
+        <a th:href="@{/proprietaire/biens/new}">Publiez votre première annonce</a>.
+    </p>
+
+    <table class="tableau" th:if="${!annonces.isEmpty()}">
+        <tr>
+            <th>Annonce</th>
+            <th>Prix</th>
+            <th>Statut</th>
+            <th>Performance</th>
+            <th>Contact</th>
+            <th>Actions</th>
+        </tr>
+        <tr th:each="b : ${annonces}">
+            <td>
+                <a class="lien" th:href="@{/biens/{id}(id=${b.id})}"
+                   th:text="${b.titre}">Titre</a>
+                <div class="micro" th:text="${b.adresse.formatComplete()}">Adresse</div>
+                <div class="badges-carte">
+                    <span class="badge-fiche badge-nouveau" th:if="${b.estNouvelle()}">🆕 Nouveau</span>
+                    <span class="badge-fiche badge-verifie" th:if="${b.verifiee}">✅ Vérifiée</span>
+                    <span class="badge-fiche badge-coeur" th:if="${b.coupDeCoeur}">❤️ Coup de cœur</span>
+                </div>
+            </td>
+            <td>
+                <strong th:text="${#numbers.formatDecimal(b.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+                <div class="micro">📷 <span th:text="${b.photos.size()}">0</span> photo(s)</div>
+            </td>
+            <td>
+                <span class="badge"
+                      th:classappend="${b.statut.name() == 'DISPONIBLE'} ? 'badge-valide'
+                                     : (${b.statut.name() == 'ARCHIVE'} ? 'badge-annule' : 'badge-refus')"
+                      th:text="${b.statut}">DISPONIBLE</span>
+                <div class="micro" th:if="${b.statut.name() == 'LOUE' or b.statut.name() == 'VENDU'}">
+                    ✅ Affaire conclue — retirée de la recherche
+                </div>
+            </td>
+            <td class="micro">
+                👁 <strong th:text="${b.vues}">0</strong> vue(s)<br>
+                <span th:if="${b.aLocalisation()}">📍 Carte OK</span>
+                <span th:unless="${b.aLocalisation()}">⚠ Pas de position</span>
+            </td>
+            <td class="micro">
+                📞 <span th:text="${b.telephone}">00000000</span><br>
+                <span th:if="${b.whatsapp != null}">🟢 <span th:text="${b.whatsapp}">00000000</span></span>
+            </td>
+            <td>
+                <div class="cellule-actions">
+                    <a class="btn-mini" th:href="@{/proprietaire/biens/{id}/modifier(id=${b.id})}">
+                        ✏ Modifier
+                    </a>
+
+                    <!-- Badge vedette : coup de coeur du proprietaire -->
+                    <form th:action="@{/proprietaire/biens/{id}/coups-de-coeur(id=${b.id})}"
+                          method="post" class="inline">
+                        <button class="btn-mini" type="submit"
+                                th:text="${b.coupDeCoeur} ? '❤ Retirer le vedette' : '☆ Mettre en vedette'">
+                            Vedette
+                        </button>
+                    </form>
+
+                    <!-- Affaire conclue : l'annonce quitte la recherche -->
+                    <form th:if="${b.statut.name() == 'DISPONIBLE'}"
+                          th:action="@{/proprietaire/biens/{id}/statut(id=${b.id})}"
+                          method="post" class="inline">
+                        <input type="hidden" name="statut" value="LOUE">
+                        <button class="btn-mini" type="submit">🏠 Louée</button>
+                    </form>
+                    <form th:if="${b.statut.name() == 'DISPONIBLE'}"
+                          th:action="@{/proprietaire/biens/{id}/statut(id=${b.id})}"
+                          method="post" class="inline">
+                        <input type="hidden" name="statut" value="VENDU">
+                        <button class="btn-mini" type="submit">💶 Vendue</button>
+                    </form>
+                    <form th:if="${b.statut.name() == 'DISPONIBLE'}"
+                          th:action="@{/proprietaire/biens/{id}/statut(id=${b.id})}"
+                          method="post" class="inline">
+                        <input type="hidden" name="statut" value="ARCHIVE">
+                        <button class="btn-mini btn-danger" type="submit">📤 Retirer</button>
+                    </form>
+
+                    <!-- Retour en ligne -->
+                    <form th:if="${b.statut.name() != 'DISPONIBLE'}"
+                          th:action="@{/proprietaire/biens/{id}/statut(id=${b.id})}"
+                          method="post" class="inline">
+                        <input type="hidden" name="statut" value="DISPONIBLE">
+                        <button class="btn-mini" type="submit">🔄 Remettre en ligne</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    </table>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+</body>
+</html>

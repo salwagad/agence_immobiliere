@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recherche avancée — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏛 Agence Immobilière</div>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/assistant}">🤖 Assistant</a>
+        <a th:href="@{/estimation}">💰 Estimation</a>
+        <a th:if="${connecte and estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${connecte}" th:href="@{/favoris}">⭐ Favoris</a>
+        <a th:if="${connecte}" th:href="@{/mes-recherches}">🔔 Alertes</a>
+        <a th:if="${connecte}" th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:if="${connecte and estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:if="${!connecte}" th:href="@{/login}">Connexion</a>
+        <a th:if="${connecte}" th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>Recherche avancée</h1>
+
+    <!-- ================= FILTRES ================= -->
+    <form class="filtres" th:action="@{/recherche}" method="get">
+        <div class="champ">
+            <label for="ville">Localisation</label>
+            <input type="text" id="ville" name="ville" th:value="${ville}"
+                   placeholder="Ville, ex. Tunis">
+        </div>
+        <div class="champ">
+            <label for="prixMin">Budget min (DT)</label>
+            <input type="number" id="prixMin" name="prixMin" min="0" step="1000"
+                   th:value="${prixMin}" placeholder="0">
+        </div>
+        <div class="champ">
+            <label for="prixMax">Budget max (DT)</label>
+            <input type="number" id="prixMax" name="prixMax" min="0" step="1000"
+                   th:value="${prixMax}" placeholder="500000">
+        </div>
+        <div class="champ">
+            <label for="typeBien">Type de bien</label>
+            <select id="typeBien" name="typeBien">
+                <option value="">— Tous —</option>
+                <option th:each="t : ${types}" th:value="${t}"
+                        th:text="${t}" th:selected="${t == typeBien}"></option>
+            </select>
+        </div>
+        <div class="champ">
+            <label for="nbPiecesMin">Pièces min.</label>
+            <input type="number" id="nbPiecesMin" name="nbPiecesMin" min="0"
+                   th:value="${nbPiecesMin}" placeholder="1">
+        </div>
+        <div class="champ">
+            <label for="surfaceMin">Surface min (m²)</label>
+            <input type="number" id="surfaceMin" name="surfaceMin" min="0"
+                   th:value="${surfaceMin}" placeholder="50">
+        </div>
+
+        <!-- Recherche geographique : les plus proches d'un point -->
+        <fieldset class="bloc-geo">
+            <legend>📍 Les plus proches d'un point</legend>
+            <div class="champ">
+                <label for="lat">Latitude</label>
+                <input type="number" id="lat" name="lat" step="0.000001"
+                       th:value="${lat}" placeholder="36.8065">
+            </div>
+            <div class="champ">
+                <label for="lng">Longitude</label>
+                <input type="number" id="lng" name="lng" step="0.000001"
+                       th:value="${lng}" placeholder="10.1815">
+            </div>
+            <div class="champ">
+                <label for="rayon">Rayon (km)</label>
+                <input type="number" id="rayon" name="rayon" min="1" max="500"
+                       th:value="${rayon}" placeholder="20">
+            </div>
+            <button type="button" class="btn-geoloc"
+                    onclick="meLocaliser()">🧭 Utiliser ma position</button>
+        </fieldset>
+
+        <div class="champ">
+            <label for="tri">Trier par</label>
+            <select id="tri" name="tri">
+                <option th:each="t : ${tris}" th:value="${t}"
+                        th:text="${t.libelle}" th:selected="${t == tri}"></option>
+            </select>
+        </div>
+
+        <button type="submit">🔍 Rechercher</button>
+    </form>
+
+    <!-- ================= VUE ================= -->
+    <div class="barre-resultats" th:if="${resultats != null}">
+        <p class="compteur">
+            <span th:text="${totalResultats}">0</span> bien(s) trouvé(s)
+            <span class="aide" th:if="${tri != null}" th:text="' · tri : ' + ${tri.libelle}"></span>
+        </p>
+
+        <div class="vues">
+            <a class="btn-vue" th:classappend="${!vueCarte} ? 'actif'"
+               th:href="@{/recherche(page=0, ville=${ville}, prixMin=${prixMin},
+                           prixMax=${prixMax}, typeBien=${typeBien}, nbPiecesMin=${nbPiecesMin},
+                           surfaceMin=${surfaceMin}, lat=${lat}, lng=${lng}, rayon=${rayon},
+                           tri=${tri}, carte=0)}">📋 Liste</a>
+            <a class="btn-vue" th:classappend="${vueCarte} ? 'actif'"
+               th:href="@{/recherche(page=0, ville=${ville}, prixMin=${prixMin},
+                           prixMax=${prixMax}, typeBien=${typeBien}, nbPiecesMin=${nbPiecesMin},
+                           surfaceMin=${surfaceMin}, lat=${lat}, lng=${lng}, rayon=${rayon},
+                           tri=${tri}, carte=1)}">🗺️ Carte</a>
+        </div>
+
+        <!-- Enregistrer cette recherche = alerte e-mail -->
+        <form class="alerte-form" th:if="${connecte}" th:action="@{/recherches/enregistrer}" method="post">
+            <input type="hidden" name="ville" th:value="${ville}">
+            <input type="hidden" name="prixMin" th:value="${prixMin}">
+            <input type="hidden" name="prixMax" th:value="${prixMax}">
+            <input type="hidden" name="typeBien" th:value="${typeBien}">
+            <input type="hidden" name="nbPiecesMin" th:value="${nbPiecesMin}">
+            <input type="hidden" name="surfaceMin" th:value="${surfaceMin}">
+            <input type="hidden" name="lat" th:value="${lat}">
+            <input type="hidden" name="lng" th:value="${lng}">
+            <input type="hidden" name="rayon" th:value="${rayon}">
+            <input type="text" name="nom" placeholder="Nom de l'alerte (ex. Maison Tunis)">
+            <button type="submit">🔔 Enregistrer cette recherche</button>
+        </form>
+        <a class="btn-vue" th:if="${!connecte}" th:href="@{/login}">🔔 Enregistrer cette recherche (connexion)</a>
+    </div>
+
+    <p class="vide" th:if="${resultats != null && resultats.isEmpty()}">
+        Aucun bien ne correspond à ces critères — élargissez votre budget
+        ou votre localisation.
+    </p>
+
+    <!-- ================= VUE CARTE ================= -->
+    <div th:if="${vueCarte}" id="carte-resultats" class="carte-resultats"></div>
+
+    <!-- ================= COMPARATEUR ================= -->
+    <div class="barre-comparateur" id="barre-comparateur" hidden>
+        <span id="compteur-comparateur">0</span> annonce(s) cochée(s)
+        <a class="btn-principal" id="lien-comparateur" href="#">⚖️ Comparer</a>
+    </div>
+
+    <!-- ================= LISTE ================= -->
+    <div class="grille" th:unless="${vueCarte}">
+        <div class="bien lien-bien" th:each="b : ${resultats}">
+            <label class="case-comparaison">
+                <input type="checkbox" class="choix-comparateur" th:value="${b.id}">
+                <span>Comparer</span>
+            </label>
+
+            <a class="lien-fiche-entete" th:href="@{/biens/{id}(id=${b.id})}">
+                <img class="vignette-liste" th:if="${b.photoPrincipale() != null}"
+                     th:src="@{'/uploads/' + ${b.photoPrincipale()}}" alt="Photo">
+                <img class="vignette-liste" th:unless="${b.photoPrincipale() != null}"
+                     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='60'><rect width='80' height='60' fill='%23dbe4f0'/><text x='40' y='35' font-size='20' text-anchor='middle'>🏠</text></svg>"
+                     alt="Pas de photo">
+
+                <div class="bien-tete">
+                    <h3 th:text="${b.titre}">Titre du bien</h3>
+                    <span class="statut" th:text="${b.statut}">DISPONIBLE</span>
+                </div>
+
+                <div class="badges-carte">
+                    <span class="badge-fiche badge-nouveau" th:if="${b.estNouvelle()}">🆕 Nouveau</span>
+                    <span class="badge-fiche badge-coeur" th:if="${b.coupDeCoeur}">❤️ Coup de cœur</span>
+                    <span class="badge-fiche badge-verifie" th:if="${b.verifiee}">✅ Vérifiée</span>
+                </div>
+
+                <p class="prix">
+                    <strong th:text="${#numbers.formatDecimal(b.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+                    <span class="prix-m2" th:if="${b.prixParM2() > 0}"
+                          th:text="${#numbers.formatDecimal(b.prixParM2(), 1, 'POINT', 0, 'COMMA')} + ' DT/m²'"></span>
+                </p>
+                <p class="caracteristiques">
+                    <span th:text="${b.surface}">0</span> m² ·
+                    <span th:text="${b.nbPieces}">0</span> pièce(s) ·
+                    <span th:text="${b.typeBien}">TYPE</span>
+                    <span th:if="${b.noteDistance != null}" class="distance">
+                        · 📍 <span th:text="${b.noteDistance}">0</span> km
+                    </span>
+                </p>
+                <p class="adresse" th:text="${b.adresse.formatComplete()}">Adresse</p>
+                <p class="proprietaire" th:if="${b.proprietaire != null}">
+                    Propriétaire : <span th:text="${b.proprietaire.nom}">Nom</span>
+                    · 📞 <span th:text="${b.telephone}">00000000</span>
+                </p>
+                <span class="lien-fiche">Voir l'annonce et contacter le vendeur →</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" th:if="${totalPages != null && totalPages > 1}">
+        <a th:each="p : ${#numbers.sequence(0, totalPages - 1)}"
+           th:href="@{/recherche(page=${p}, ville=${ville}, prixMin=${prixMin},
+                       prixMax=${prixMax}, typeBien=${typeBien}, nbPiecesMin=${nbPiecesMin},
+                       surfaceMin=${surfaceMin}, lat=${lat}, lng=${lng}, rayon=${rayon},
+                       tri=${tri}, carte=${carte ? 1 : 0})}"
+           th:text="${p + 1}"
+           th:classappend="${p == page} ? 'actif' : ''">1</a>
+    </div>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+<script th:inline="javascript">
+    // ---- Geolocalisation du visiteur (recherche « les plus proches ») ----
+    function meLocaliser() {
+        if (!navigator.geolocation) {
+            alert('Geolocation non supportee par ce navigateur.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(pos => {
+            document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
+            document.getElementById('rayon').value = document.getElementById('rayon').value || 20;
+        }, () => alert('Impossible de determiner votre position.'));
+    }
+
+    // ---- Carte des resultats ----
+</script>
+<script th:if="${vueCarte}" th:inline="javascript">
+    (function () {
+        const points = /*[[${pointsCarte}]]*/ [];
+        const carte = L.map('carte-resultats').setView([36.8, 10.18], 7);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19, attribution: '&copy; OpenStreetMap'
+        }).addTo(carte);
+        const marques = [];
+        points.forEach(b => {
+            const m = L.marker([b.latitude, b.longitude]).addTo(carte)
+                .bindPopup('<strong>' + b.titre + '</strong><br>'
+                    + b.prix + ' DT · ' + b.surface + ' m²<br>'
+                    + '<a href="/biens/' + b.id + '">Voir l\'annonce</a>');
+            marques.push(m);
+        });
+        if (marques.length > 0) {
+            carte.fitBounds(L.featureGroup(marques).getBounds().pad(0.2), { maxZoom: 14 });
+        }
+    })();
+</script>
+
+<script>
+    // ---- Comparateur : cocher 2 a 4 annonces ----
+    const cases = document.querySelectorAll('.choix-comparateur');
+    const barre = document.getElementById('barre-comparateur');
+    function majComparateur() {
+        const cochees = Array.from(cases).filter(c => c.checked);
+        if (cochees.length > 4) {
+            cochees[cochees.length - 1].checked = false;
+            return majComparateur();
+        }
+        if (cochees.length >= 2) {
+            barre.hidden = false;
+            document.getElementById('compteur-comparateur').textContent = cochees.length;
+            document.getElementById('lien-comparateur').href =
+                '/comparateur?ids=' + cochees.map(c => c.value).join(',');
+        } else {
+            barre.hidden = true;
+        }
+    }
+    cases.forEach(c => c.addEventListener('change', majComparateur));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Conversation avec ' + ${autre.nom}">Conversation</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">💬 Messagerie</div>
+    <nav>
+        <a th:href="@{/messages}">← Boîte aux lettres</a>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:if="${estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <p class="fil"><a th:href="@{/messages}">← Toutes les conversations</a></p>
+
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <!-- Contexte : l'annonce sujet de la conversation -->
+    <div class="fiche" style="padding:16px 20px;">
+        <div class="fiche-tete">
+            <div>
+                <h1 style="font-size:20px;" th:text="${autre.nom}">Correspondant</h1>
+                <p class="micro">
+                    Conversation au sujet de :
+                    <a class="lien" th:href="@{/biens/{id}(id=${bien.id})}"
+                       th:text="${bien.titre}">Annonce</a>
+                    · <strong th:text="${#numbers.formatDecimal(bien.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+                </p>
+            </div>
+            <a class="btn-mini" th:href="@{/biens/{id}(id=${bien.id})}">Voir l'annonce</a>
+        </div>
+    </div>
+
+    <!-- Fil de discussion -->
+    <div class="fil-messages" th:if="${!fil.isEmpty()}">
+        <div class="bulle" th:classappend="${m.expediteur.id == autre.id} ? 'recu' : 'envoye'"
+             th:each="m : ${fil}">
+            <span class="auteur-bulle" th:text="${m.expediteur.nom}">Auteur</span>
+            <p class="contenu-bulle" th:if="${m.contenu != null}" th:text="${m.contenu}">Message</p>
+            <img class="image-bulle" th:if="${m.image != null}"
+                 th:src="@{'/uploads/' + ${m.image}}" alt="Photo jointe">
+            <span class="date-bulle"
+                  th:text="${#temporals.format(m.dateEnvoi, 'dd/MM/yyyy HH:mm')}">Date</span>
+        </div>
+    </div>
+
+    <p class="vide" th:if="${fil.isEmpty()}">
+        Aucun message pour l'instant — lancez la conversation !
+    </p>
+
+    <!-- Envoi : texte et/ou photo jointe -->
+    <form class="formulaire-boite" style="max-width:100%; margin-top:20px;"
+          th:action="@{/messages/bien/{id}(id=${bien.id})}" method="post"
+          enctype="multipart/form-data">
+        <input type="hidden" name="avec" th:value="${autre.id}">
+        <label for="contenu">Écrire à <span th:text="${autre.nom}">Nom</span></label>
+        <textarea id="contenu" name="contenu" rows="3" maxlength="500"
+                  placeholder="Bonjour, cette annonce est-elle toujours disponible ?"></textarea>
+        <label class="joindre-photo" for="photo">
+            📷 Joindre une photo (5 Mo max)
+            <input type="file" id="photo" name="photo" accept="image/*">
+        </label>
+        <p class="micro" id="nom-photo"></p>
+        <button type="submit">📤 Envoyer</button>
+        <p class="aide">Texte ou photo — au moins l'un des deux.</p>
+    </form>
+
+    <p class="aide">
+        💡 Vous pouvez aussi appeler ou écrire sur WhatsApp depuis la fiche
+        de l'annonce. Chaque message reste enregistré : rien ne se décide
+        sans trace.
+    </p>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+<script>
+    document.getElementById('photo').addEventListener('change', function () {
+        document.getElementById('nom-photo').textContent =
+            this.files.length ? '📎 ' + this.files[0].name + ' prêt à envoyer' : '';
+    });
+</script>
+
+</body>
+</html>

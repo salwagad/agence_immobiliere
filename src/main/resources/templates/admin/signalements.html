@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signalements — Administration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">⚙ Administration — Signalements</div>
+    <nav>
+        <a th:href="@{/admin}">Tableau de bord</a>
+        <a th:href="@{/admin/annonces}">Annonces</a>
+        <a th:href="@{/admin/signalements}">
+            🚩 Signalements
+            <span class="badge badge-alerte" th:if="${nbSignalementsOuverts > 0}"
+                  th:text="${nbSignalementsOuverts}">0</span>
+        </a>
+        <a th:href="@{/admin/comptes}">Comptes</a>
+        <a th:href="@{/recherche}">Voir le site</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <p class="fil"><a th:href="@{/admin}">← Tableau de bord</a></p>
+    <h1>🚩 Gestion des annonces fausses</h1>
+    <p class="sous-titre">
+        Les utilisateurs signalent les annonces suspectes depuis leur fiche.
+        Vous décidez : <strong>retirer l'annonce</strong> (fausse / frauduleuse)
+        ou <strong>rejeter le signalement</strong> (annonce maintenue en ligne).
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <!-- ================= SIGNALEMENTS OUVERTS ================= -->
+    <h2 class="titre-section">
+        À traiter (<span th:text="${ouverts.size()}">0</span>)
+    </h2>
+
+    <p class="vide" th:if="${ouverts.isEmpty()}">
+        🎉 Aucun signalement en attente — le site est sain.
+    </p>
+
+    <div class="carte-signalement" th:each="s : ${ouverts}">
+        <div class="signalement-tete">
+            <span class="badge badge-alerte" th:text="${s.motif}">MOTIF</span>
+            <span class="micro"
+                  th:text="'# ' + ${s.id} + ' · signalée le '
+                           + ${#temporals.format(s.dateSignalement, 'dd/MM/yyyy HH:mm')}">Date</span>
+        </div>
+
+        <h3>
+            <a class="lien" th:href="@{/biens/{id}(id=${s.bien.id})}"
+               th:text="${s.bien.titre}">Annonce</a>
+            <span class="badge"
+                  th:classappend="${s.bien.statut.name() == 'DISPONIBLE'} ? 'badge-valide' : 'badge-annule'"
+                  th:text="${s.bien.statut}">Statut</span>
+        </h3>
+
+        <p class="micro">
+            Prix :
+            <strong th:text="${#numbers.formatDecimal(s.bien.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+            · Propriétaire : <span th:text="${s.bien.proprietaire.nom}">Nom</span>
+            · 📞 <span th:text="${s.bien.telephone}">00000000</span>
+            · Annonce vérifiée :
+            <span th:text="${s.bien.verifiee} ? 'OUI' : 'NON'">NON</span>
+        </p>
+
+        <p class="micro">
+            Signalée par : <span th:text="${s.auteur.nom}">Auteur</span>
+            (<span th:text="${s.auteur.email}">email</span>)
+        </p>
+
+        <p class="description" th:if="${s.commentaire != null and !s.commentaire.isBlank()}">
+            « <span th:text="${s.commentaire}">Commentaire</span> »
+        </p>
+
+        <div class="actions-signalement">
+            <form th:action="@{/admin/signalements/{id}/retirer(id=${s.id})}"
+                  method="post" class="inline"
+                  onsubmit="return confirm('Retirer définitivement cette annonce du site ?');">
+                <button class="btn-danger" type="submit">
+                    🗑️ Retirer l'annonce (fausse)
+                </button>
+            </form>
+            <form th:action="@{/admin/signalements/{id}/rejeter(id=${s.id})}"
+                  method="post" class="inline">
+                <button class="btn-mini" type="submit">
+                    ✅ Rejeter le signalement (annonce OK)
+                </button>
+            </form>
+            <a class="btn-mini" th:href="@{/biens/{id}(id=${s.bien.id})}">Voir l'annonce →</a>
+        </div>
+    </div>
+
+    <!-- ================= DEJA TRAITES ================= -->
+    <h2 class="titre-section" th:if="${!traites.isEmpty()}">Déjà traités</h2>
+
+    <table class="tableau" th:if="${!traites.isEmpty()}">
+        <tr>
+            <th>Annonce</th>
+            <th>Motif</th>
+            <th>Signalée par</th>
+            <th>Date</th>
+            <th>Décision</th>
+        </tr>
+        <tr th:each="s : ${traites}">
+            <td>
+                <a class="lien" th:href="@{/biens/{id}(id=${s.bien.id})}"
+                   th:text="${s.bien.titre}">Titre</a>
+            </td>
+            <td th:text="${s.motif}">Motif</td>
+            <td class="micro" th:text="${s.auteur.nom}">Auteur</td>
+            <td class="micro"
+                th:text="${#temporals.format(s.dateSignalement, 'dd/MM/yyyy HH:mm')}">Date</td>
+            <td>
+                <span class="badge"
+                      th:classappend="${s.statut.name() == 'RETRAITE'} ? 'badge-refus' : 'badge-valide'"
+                      th:text="${s.statut.name() == 'RETRAITE'} ? 'Annonce retirée' : 'Rejeté — annonce maintenue'">
+                    Decision
+                </span>
+            </td>
+        </tr>
+    </table>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+</body>
+</html>

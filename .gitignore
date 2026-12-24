@@ -1,0 +1,22 @@
+# --- Build Maven ---
+target/
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# --- OS ---
+Thumbs.db
+.DS_Store
+
+# --- Logs ---
+*.log
+hs_err_pid*
+
+# --- Photos utilisateur (les photos de demo de uploads/biens/ sont versionnees) ---
+uploads/*
+!uploads/biens/

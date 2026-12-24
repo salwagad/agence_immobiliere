@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">💬 Messagerie</div>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:if="${estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>Mes conversations</h1>
+    <p class="sous-titre">
+        Vous échangez <strong>directement</strong> avec l'autre personne,
+        au sujet d'une annonce. Aucun intermédiaire : tout est enregistré ici.
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <p class="vide" th:if="${conversations.isEmpty()}">
+        Aucune conversation pour l'instant.
+        <a th:href="@{/recherche}">Trouvez une annonce</a> et contactez
+        directement le propriétaire depuis sa fiche.
+    </p>
+
+    <div class="grille" th:if="${!conversations.isEmpty()}">
+        <a class="bien lien-bien"
+           th:each="c : ${conversations}"
+           th:href="@{/messages/bien/{id}(id=${c.bien.id}, avec=${c.correspondant.id})}">
+            <div class="bien-tete">
+                <h3 th:text="${c.correspondant.nom}">Correspondant</h3>
+                <span class="badge badge-refus" th:if="${c.nonLues > 0}"
+                      th:text="${c.nonLues} + ' nouveau(x)'">1 nouveau</span>
+            </div>
+            <p class="micro">Annonce : <span th:text="${c.bien.titre}">Titre</span></p>
+            <p class="adresse">
+                <span th:if="${c.dernier != null and c.dernier.contenu != null}"
+                      th:text="${c.dernier.contenu}">Dernier message</span>
+                <span th:if="${c.dernier != null and (c.dernier.contenu == null or c.dernier.contenu.isBlank())}"
+                      class="etag-photo">📷 Photo jointe</span>
+            </p>
+            <p class="micro"
+               th:if="${c.dernier != null}"
+               th:text="${#temporals.format(c.dernier.dateEnvoi, 'dd/MM/yyyy HH:mm')}">
+                Date
+            </p>
+        </a>
+    </div>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+</body>
+</html>

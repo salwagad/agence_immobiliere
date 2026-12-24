@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes alertes — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🔔 Mes alertes de recherche</div>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/assistant}">🤖 Assistant</a>
+        <a th:if="${connecte and estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${connecte}" th:href="@{/favoris}">⭐ Favoris</a>
+        <a th:if="${connecte}" th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:if="${connecte and estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:if="${connecte}" th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>🔔 Mes alertes e-mail</h1>
+    <p class="sous-titre">
+        Enregistrez une recherche et le site vous prévient
+        <strong>automatiquement par e-mail</strong> à chaque nouvelle annonce
+        qui correspond — vous êtes le premier informé.
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+
+    <p class="vide" th:if="${alertes.isEmpty()}">
+        Aucune alerte pour l'instant. Faites une
+        <a th:href="@{/recherche}">recherche avancée</a> puis cliquez sur
+        « 🔔 Enregistrer cette recherche ».
+    </p>
+
+    <table class="tableau" th:unless="${alertes.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Alerte</th>
+            <th>Critères</th>
+            <th>Alertes envoyées</th>
+            <th>Dernière</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${alertes}">
+            <td><strong th:text="${a.nom}">Nom</strong></td>
+            <td>
+                <span th:if="${a.ville != null}" th:text="'📍 ' + ${a.ville} + ' · '"></span>
+                <span th:if="${a.prixMax != null}" th:text="'≤ ' + ${a.prixMax} + ' DT · '"></span>
+                <span th:if="${a.typeBien != null}" th:text="${a.typeBien} + ' · '"></span>
+                <span th:if="${a.nbPiecesMin != null}" th:text="${a.nbPiecesMin} + ' p. min · '"></span>
+                <span th:if="${a.surfaceMin != null}" th:text="${a.surfaceMin} + ' m² min'"></span>
+                <span th:if="${a.rayonKm != null}"
+                      th:text="'📍 ' + ${a.rayonKm} + ' km autour du point'"></span>
+            </td>
+            <td th:text="${a.nbAlertes} + ' e-mail(s)'">0</td>
+            <td th:text="${a.derniereAlerte != null ? #temporals.format(a.derniereAlerte, 'dd/MM/yyyy HH:mm') : '—'}">—</td>
+            <td>
+                <form th:action="@{/recherches/{id}/supprimer(id=${a.id})}" method="post"
+                      onsubmit="return confirm('Supprimer cette alerte ?');">
+                    <button type="submit" class="btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes favoris — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">⭐ Mes favoris</div>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/assistant}">🤖 Assistant</a>
+        <a th:if="${connecte and estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${connecte}" th:href="@{/mes-recherches}">🔔 Alertes</a>
+        <a th:if="${connecte}" th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:if="${connecte and estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:if="${connecte}" th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>⭐ Mes annonces favorites</h1>
+    <p class="sous-titre">
+        Vos coups de cœur sauvegardés — retrouvez-les ici à tout moment
+        et surveillez-les avant qu'ils ne partent.
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+
+    <p class="vide" th:if="${favoris.isEmpty()}">
+        Aucun favori pour l'instant. Cliquez sur
+        « ☆ Ajouter aux favoris » depuis une annonce.
+        <a th:href="@{/recherche}">Parcourir les annonces →</a>
+    </p>
+
+    <div class="grille" th:unless="${favoris.isEmpty()}">
+        <div class="bien lien-bien" th:each="f : ${favoris}">
+            <a class="lien-fiche-entete" th:href="@{/biens/{id}(id=${f.bien.id})}">
+                <img class="vignette-liste" th:if="${f.bien.photoPrincipale() != null}"
+                     th:src="@{'/uploads/' + ${f.bien.photoPrincipale()}}" alt="Photo">
+                <div class="bien-tete">
+                    <h3 th:text="${f.bien.titre}">Titre</h3>
+                    <span class="statut" th:text="${f.bien.statut}">DISPONIBLE</span>
+                </div>
+                <p class="prix">
+                    <strong th:text="${#numbers.formatDecimal(f.bien.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+                </p>
+                <p class="caracteristiques">
+                    <span th:text="${f.bien.surface}">0</span> m² ·
+                    <span th:text="${f.bien.nbPieces}">0</span> pièce(s)
+                </p>
+                <p class="adresse" th:text="${f.bien.adresse.formatComplete()}">Adresse</p>
+            </a>
+            <form th:action="@{/favoris/{id}/retirer(id=${f.id})}" method="post">
+                <button type="submit" class="btn-favori">⭐ Retirer</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+</body>
+</html>

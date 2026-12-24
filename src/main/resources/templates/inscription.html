@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏛 Agence Immobilière</div>
+    <nav>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/}">Accueil</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <div class="formulaire-boite">
+        <h1>Créer un compte</h1>
+
+        <p class="succes" th:if="${succes}" th:text="${succes}">Succès</p>
+        <p class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</p>
+
+        <form th:action="@{/inscription}" method="post">
+            <label>Je suis…</label>
+            <div class="choix-profil">
+                <label class="carte-choix">
+                    <input type="radio" name="profil" value="PROPRIETAIRE" required>
+                    <strong>🏠 Propriétaire</strong>
+                    <span>J'ai une maison à louer ou à vendre — je la publie
+                        et je réponds moi-même aux acheteurs.</span>
+                </label>
+                <label class="carte-choix">
+                    <input type="radio" name="profil" value="CLIENT">
+                    <strong>🔎 Client</strong>
+                    <span>Je cherche un bien et je contacte directement
+                        le vendeur (appel, WhatsApp ou message).</span>
+                </label>
+            </div>
+
+            <label for="nom">Nom complet</label>
+            <input type="text" id="nom" name="nom"
+                   placeholder="Prenom Nom" required autofocus>
+
+            <label for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email"
+                   placeholder="client@exemple.tn" required>
+
+            <label for="motDePasse">Mot de passe (min. 6 caractères)</label>
+            <input type="password" id="motDePasse" name="motDePasse"
+                   placeholder="••••••••" required>
+
+            <label for="confirmation">Confirmer le mot de passe</label>
+            <input type="password" id="confirmation" name="confirmation"
+                   placeholder="••••••••" required>
+
+            <button type="submit">S'inscrire</button>
+        </form>
+
+        <p class="aide">
+            Déjà inscrit ? <a th:href="@{/login}">Se connecter</a><br>
+            Vous choisissez votre profil à l'inscription :
+            <strong>PROPRIÉTAIRE</strong> (je publie mon annonce) ou
+            <strong>CLIENT</strong> (je cherche et je contacte le vendeur).
+            Seul l'<strong>ADMIN</strong> crée les comptes administrateurs.
+        </p>
+    </div>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+</body>
+</html>

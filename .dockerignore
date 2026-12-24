@@ -1,0 +1,8 @@
+# Contexte de build Docker — exclusions
+target/
+.git/
+.idea/
+*.iml
+.vscode/
+*.log
+Thumbs.db

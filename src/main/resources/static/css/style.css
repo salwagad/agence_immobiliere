@@ -1,0 +1,612 @@
+/* Feuille de style de l'application — maquettes §4.5 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f6fb;
+    color: #2b2b2b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Bandeau --- */
+.bandeau {
+    background: #1f3a5f;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 32px;
+}
+.bandeau .logo { font-size: 20px; font-weight: bold; }
+.bandeau nav a {
+    color: #dfe8f5;
+    text-decoration: none;
+    margin-left: 22px;
+    font-size: 15px;
+}
+.bandeau nav a:hover { color: #fff; text-decoration: underline; }
+
+/* --- Contenu --- */
+.contenu { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 34px 20px; }
+h1 { color: #1f3a5f; margin-bottom: 12px; font-size: 28px; }
+.sous-titre { color: #5b6b80; font-size: 17px; margin-bottom: 30px; }
+
+/* --- Cartes d'accueil --- */
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.carte {
+    background: #fff;
+    border: 1px solid #e2e8f2;
+    border-radius: 10px;
+    padding: 22px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .15s, box-shadow .15s;
+}
+.carte:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(31,58,95,.15); }
+.carte h2 { font-size: 17px; color: #1f3a5f; margin-bottom: 10px; }
+.carte p { font-size: 14px; color: #5b6b80; line-height: 1.5; }
+
+/* --- Formulaire de recherche --- */
+.filtres {
+    background: #fff;
+    border: 1px solid #e2e8f2;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+    margin-bottom: 22px;
+}
+.champ { display: flex; flex-direction: column; gap: 5px; }
+.champ label { font-size: 13px; color: #5b6b80; }
+.champ input, .champ select {
+    padding: 9px 11px;
+    border: 1px solid #c9d4e5;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 140px;
+}
+button {
+    background: #1f3a5f;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 24px;
+    font-size: 15px;
+    cursor: pointer;
+}
+button:hover { background: #2d5488; }
+
+/* --- Resultats --- */
+.compteur { color: #5b6b80; margin-bottom: 14px; }
+.vide {
+    background: #fff7e6;
+    border: 1px solid #f2d48a;
+    border-radius: 8px;
+    padding: 16px;
+    color: #8a6d1a;
+}
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.bien {
+    background: #fff;
+    border: 1px solid #e2e8f2;
+    border-radius: 10px;
+    padding: 18px;
+}
+.bien-tete { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.bien h3 { color: #1f3a5f; font-size: 16px; }
+.statut {
+    background: #e5f6ea;
+    color: #1e8449;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.prix { color: #c0392b; font-size: 20px; margin: 8px 0 4px; }
+.caracteristiques, .adresse, .proprietaire { font-size: 13px; color: #5b6b80; margin-top: 4px; }
+
+/* --- Pagination --- */
+.pagination { margin-top: 24px; display: flex; gap: 8px; }
+.pagination a {
+    padding: 7px 13px;
+    background: #fff;
+    border: 1px solid #c9d4e5;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #1f3a5f;
+}
+.pagination a.actif { background: #1f3a5f; color: #fff; border-color: #1f3a5f; }
+
+/* --- Connexion --- */
+.formulaire-boite {
+    max-width: 420px;
+    margin: 30px auto;
+    background: #fff;
+    border: 1px solid #e2e8f2;
+    border-radius: 10px;
+    padding: 30px;
+}
+.formulaire-boite label { display: block; font-size: 14px; margin: 14px 0 6px; color: #5b6b80; }
+.formulaire-boite input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #c9d4e5;
+    border-radius: 6px;
+    font-size: 14px;
+}
+.formulaire-boite button { width: 100%; margin-top: 22px; }
+.info { background: #e5f6ea; color: #1e8449; padding: 10px; border-radius: 6px; font-size: 14px; }
+.erreur { background: #fdecea; color: #c0392b; padding: 10px; border-radius: 6px; font-size: 14px; }
+.aide { margin-top: 18px; font-size: 12.5px; color: #8395a7; line-height: 1.6; }
+
+/* --- Pied de page --- */
+.pied {
+    background: #1f3a5f;
+    color: #aebfd6;
+    text-align: center;
+    padding: 16px;
+    font-size: 13px;
+}
+
+/* ============================================================
+   Espace connecte : fiche, tableaux, tableaux de bord
+   ============================================================ */
+
+.fil { margin-bottom: 14px; }
+.fil a, .lien { color: #2d5488; text-decoration: none; }
+.fil a:hover, .lien:hover { text-decoration: underline; }
+
+.succes {
+    background: #e5f6ea; color: #1e8449; border: 1px solid #b7e4c7;
+    padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px;
+}
+
+.titre-section {
+    color: #1f3a5f; font-size: 19px; margin: 30px 0 14px;
+}
+
+/* --- Fiche de bien --- */
+.fiche {
+    background: #fff; border: 1px solid #e2e8f2; border-radius: 10px;
+    padding: 26px; margin-bottom: 10px;
+}
+.fiche-tete { display: flex; justify-content: space-between; align-items: start; gap: 14px; }
+.fiche-tete h1 { font-size: 24px; margin-bottom: 0; }
+.fiche .description { margin-top: 16px; color: #5b6b80; line-height: 1.6; font-size: 15px; }
+.fiche-resume { margin-bottom: 18px; }
+.actions { margin-top: 20px; }
+.btn-principal {
+    display: inline-block; background: #1f3a5f; color: #fff; text-decoration: none;
+    padding: 12px 26px; border-radius: 6px; font-size: 15px;
+}
+.btn-principal:hover { background: #2d5488; }
+.indispo { color: #8395a7; font-size: 14px; font-style: italic; }
+.lien-bien { display: block; text-decoration: none; color: inherit; }
+.lien-bien:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(31,58,95,.15); }
+
+/* --- Badges de statut --- */
+.badge {
+    font-size: 11.5px; font-weight: bold; padding: 4px 10px;
+    border-radius: 20px; white-space: nowrap;
+}
+.badge-valide   { background: #e5f6ea; color: #1e8449; }
+.badge-attente  { background: #fff3cd; color: #8a6d1a; }
+.badge-refus    { background: #fdecea; color: #c0392b; }
+.badge-annule   { background: #eceff4; color: #6c7a89; }
+
+/* --- Tableaux --- */
+.tableau {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border: 1px solid #e2e8f2; border-radius: 10px; overflow: hidden; font-size: 14px;
+}
+.tableau th {
+    background: #1f3a5f; color: #fff; text-align: left; padding: 12px 14px; font-size: 13px;
+}
+.tableau td { padding: 12px 14px; border-bottom: 1px solid #eef2f8; vertical-align: middle; }
+.tableau tr:hover td { background: #f7f9fd; }
+.micro { font-size: 12px; color: #8395a7; }
+.cellule-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inline { display: inline-flex; gap: 6px; align-items: center; }
+.btn-mini {
+    background: #2d5488; color: #fff; border: none; border-radius: 5px;
+    padding: 6px 12px; font-size: 12.5px; cursor: pointer;
+}
+.btn-mini:hover { background: #1f3a5f; }
+.btn-danger { background: #c0392b; }
+.btn-danger:hover { background: #a93226; }
+.tableau select, .tableau input {
+    padding: 6px 8px; border: 1px solid #c9d4e5; border-radius: 5px; font-size: 13px;
+}
+
+/* --- Cartes de demande / visite --- */
+.carte-demande {
+    background: #fff; border: 1px solid #e2e8f2; border-left: 4px solid #f0b429;
+    border-radius: 10px; padding: 20px; margin-bottom: 16px;
+}
+.demande-tete { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.demande-tete h3 { color: #1f3a5f; font-size: 16px; }
+.formulaires-agent {
+    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px;
+    border-top: 1px dashed #e2e8f2; padding-top: 14px;
+}
+.formulaire-ligne {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+}
+.formulaire-ligne label { font-size: 13px; color: #5b6b80; }
+.formulaire-ligne input {
+    padding: 9px 11px; border: 1px solid #c9d4e5; border-radius: 6px; font-size: 14px;
+    min-width: 220px;
+}
+.formulaire-ligne button {
+    padding: 9px 18px; font-size: 14px;
+}
+
+/* --- Formulaires agent --- */
+.bloc-formulaire {
+    background: #fff; border: 1px solid #e2e8f2; border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 22px;
+}
+.bloc-formulaire summary { cursor: pointer; color: #1f3a5f; font-weight: bold; font-size: 15px; }
+.formulaire-grille {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-top: 16px;
+}
+.champ-large { grid-column: 1 / -1; }
+.formulaire-grille input, .formulaire-grille select, .formulaire-grille textarea {
+    padding: 9px 11px; border: 1px solid #c9d4e5; border-radius: 6px; font-size: 14px;
+    width: 100%;
+}
+.formulaire-grille label { font-size: 13px; color: #5b6b80; }
+.formulaire-grille .champ { display: flex; flex-direction: column; gap: 5px; }
+
+/* --- Formulaire client --- */
+.formulaire-boite textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #c9d4e5;
+    border-radius: 6px; font-size: 14px; font-family: inherit; resize: vertical;
+}
+
+/* --- Historique (timeline) --- */
+.timeline { list-style: none; border-left: 3px solid #dfe8f5; margin-left: 10px; padding-left: 0; }
+.timeline li {
+    position: relative; padding: 0 0 20px 22px; background: transparent;
+}
+.timeline li::before {
+    content: ""; position: absolute; left: -7px; top: 4px;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #2d5488; border: 2px solid #fff; box-shadow: 0 0 0 2px #dfe8f5;
+}
+.timeline .date { font-size: 12.5px; color: #8395a7; display: block; }
+.timeline .action { font-weight: bold; color: #1f3a5f; font-size: 14.5px; }
+.timeline .auteur { font-size: 13px; color: #5b6b80; margin-left: 6px; }
+.timeline .commentaire {
+    font-size: 13.5px; color: #5b6b80; background: #f7f9fd;
+    border-radius: 6px; padding: 7px 11px; margin-top: 6px;
+}
+
+/* --- Statistiques (tableau de bord admin, F5.5) --- */
+.stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px; margin-bottom: 8px;
+}
+.stat {
+    background: #fff; border: 1px solid #e2e8f2; border-top: 4px solid #2d5488;
+    border-radius: 10px; padding: 18px; text-align: center;
+}
+.stat .valeur { display: block; font-size: 30px; font-weight: bold; color: #1f3a5f; }
+.stat .libelle { font-size: 13px; color: #5b6b80; }
+.stat-ok      { border-top-color: #1e8449; }
+.stat-ok .valeur { color: #1e8449; }
+.stat-attente { border-top-color: #f0b429; }
+.stat-attente .valeur { color: #8a6d1a; }
+.stat-vendu   { border-top-color: #2d5488; }
+.stat-loue    { border-top-color: #7d3c98; }
+.stat-loue .valeur { color: #7d3c98; }
+.stat-refus   { border-top-color: #c0392b; }
+.stat-refus .valeur { color: #c0392b; }
+.stat-archive { border-top-color: #95a5a6; }
+.stat-archive .valeur { color: #6c7a89; }
+
+/* ============================================================
+   Logique sans intermediaire : contact direct + messagerie
+   ============================================================ */
+
+/* --- Badge de messages non lus dans le bandeau --- */
+.bandeau nav .badge {
+    background: #e74c3c; color: #fff; padding: 2px 7px;
+    border-radius: 12px; font-size: 11px; margin-left: 4px;
+}
+
+/* --- Choix du profil a l'inscription --- */
+.choix-profil { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 6px; }
+.carte-choix {
+    border: 1.5px solid #c9d4e5; border-radius: 8px; padding: 12px;
+    cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    font-size: 13px; color: #5b6b80; margin: 0 !important;
+}
+.carte-choix:has(input:checked) { border-color: #1f3a5f; background: #eef4fd; }
+.carte-choix strong { color: #1f3a5f; font-size: 14.5px; }
+.carte-choix input { width: auto; }
+
+/* --- Encadré contact direct (fiche annonce) --- */
+.contact-box {
+    margin-top: 22px; border: 1.5px solid #b7e4c7; background: #f2fbf5;
+    border-radius: 10px; padding: 20px;
+}
+.contact-box h2 { color: #1e8449; font-size: 17px; margin-bottom: 8px; }
+.contact-box .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn-appel {
+    display: inline-block; background: #1f3a5f; color: #fff; text-decoration: none;
+    padding: 12px 22px; border-radius: 6px; font-size: 15px;
+}
+.btn-appel:hover { background: #2d5488; }
+.btn-whatsapp {
+    display: inline-block; background: #25d366; color: #fff; text-decoration: none;
+    padding: 12px 22px; border-radius: 6px; font-size: 15px;
+}
+.btn-whatsapp:hover { background: #1eb955; }
+
+/* --- Lien « voir l'annonce » sur les cartes de recherche --- */
+.lien-fiche { display: block; margin-top: 10px; color: #2d5488; font-size: 13px; }
+
+/* --- Fil de discussion (messagerie) --- */
+.fil-messages { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.bulle {
+    max-width: 72%; padding: 11px 14px; border-radius: 12px;
+    font-size: 14.5px; line-height: 1.5;
+}
+.bulle.recu   { background: #fff; border: 1px solid #e2e8f2; align-self: flex-start; }
+.bulle.envoye { background: #1f3a5f; color: #fff; align-self: flex-end; }
+.auteur-bulle { font-size: 12px; font-weight: bold; color: #2d5488; }
+.bulle.envoye .auteur-bulle { color: #aebfd6; }
+.contenu-bulle { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
+.date-bulle { font-size: 11px; color: #8395a7; }
+.bulle.envoye .date-bulle { color: #aebfd6; }
+
+
+/* ============================================================
+   VERSION AVANCEE — photos, carte, analyse, comparateur, alertes
+   ============================================================ */
+
+/* --- Sections du formulaire de publication --- */
+.section-form {
+    grid-column: 1 / -1; margin: 18px 0 4px; font-size: 16px;
+    color: #1f3a5f; border-bottom: 2px solid #e2e8f2; padding-bottom: 6px;
+}
+.carte-form { height: 280px; border: 1px solid #c9d4e5; border-radius: 8px; z-index: 1; }
+.grille-equipements {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px; margin-top: 6px;
+}
+.case-equipement, .case-profil {
+    display: flex; align-items: center; gap: 8px; font-size: 14px;
+    background: #f7f9fc; border: 1px solid #e2e8f2; border-radius: 6px;
+    padding: 8px 10px; cursor: pointer; margin: 0 !important;
+}
+.case-equipement:has(input:checked), .case-profil:has(input:checked) {
+    background: #eef4fd; border-color: #1f3a5f; color: #1f3a5f; font-weight: 600;
+}
+.case-equipement input, .case-profil input { width: auto; }
+.grille-profils { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.etag-equipement {
+    display: inline-block; background: #eef4fd; color: #2d5488; border: 1px solid #c9d4e5;
+    border-radius: 12px; padding: 2px 9px; font-size: 12px; margin: 2px;
+}
+
+/* --- Photos : apercu, galerie --- */
+.apercu-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.vignette {
+    width: 84px; height: 64px; object-fit: cover; border-radius: 6px;
+    border: 2px solid transparent; cursor: pointer;
+}
+.vignette-active { border-color: #1f3a5f; }
+.galerie { margin-bottom: 16px; }
+.photo-principale {
+    width: 100%; max-height: 380px; object-fit: cover;
+    border-radius: 10px; border: 1px solid #e2e8f2;
+}
+.miniatures { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.vignette-liste {
+    width: 84px; height: 64px; object-fit: cover; border-radius: 6px;
+    float: right; margin: 0 0 8px 12px; border: 1px solid #e2e8f2;
+}
+.etag-photo {
+    background: #eef4fd; color: #2d5488; border-radius: 10px;
+    padding: 2px 8px; font-size: 12px;
+}
+
+/* --- Badges de fiche --- */
+.badges-fiche, .badges-carte { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.badge-fiche {
+    display: inline-block; padding: 4px 10px; border-radius: 14px;
+    font-size: 12px; font-weight: bold; background: #eef4fd; color: #2d5488;
+    border: 1px solid #c9d4e5;
+}
+.badge-nouveau { background: #e8f6ee; color: #1e8449; border-color: #b7e4c7; }
+.badge-coeur   { background: #fdeef0; color: #c0392b; border-color: #f5c6cb; }
+.badge-verifie { background: #e8f6ee; color: #1e8449; border-color: #b7e4c7; }
+.badge-baisse  { background: #fff3cd; color: #8a6d1a; border-color: #ffe8a1; }
+.badge-fiable  { background: #1f3a5f; color: #fff; border-color: #1f3a5f; }
+.score-haut { background: #1e8449 !important; border-color: #1e8449 !important; }
+.score-moyen { background: #f0b429 !important; color: #5b4300 !important; border-color: #f0b429 !important; }
+.score-bas { background: #c0392b !important; border-color: #c0392b !important; }
+.prix-m2 { font-size: 13px; color: #8395a7; font-weight: normal; margin-left: 8px; }
+.compteur-vues { font-size: 13px; color: #8395a7; margin-left: 8px; }
+.distance { color: #1e8449; font-weight: bold; }
+.badge-alerte { background: #e74c3c !important; color: #fff !important; border-color: #e74c3c !important; }
+
+/* --- Radar de prix --- */
+.radar-box {
+    margin: 16px 0; border: 1.5px solid #c9d4e5; background: #f7f9fc;
+    border-radius: 10px; padding: 16px 20px;
+}
+.radar-box h2 { font-size: 16px; color: #1f3a5f; margin-bottom: 6px; }
+.radar-verdict { font-size: 17px; font-weight: bold; margin: 6px 0; }
+.radar-verdict.bonne-affaire { color: #1e8449; }
+.radar-verdict.cher { color: #c0392b; }
+.radar-verdict.correct { color: #2d5488; }
+
+/* --- Cartes Leaflet --- */
+.bloc-carte, .carte-resultats { margin: 16px 0; }
+.carte-fiche { height: 320px; border-radius: 10px; border: 1px solid #c9d4e5; z-index: 1; }
+.carte-resultats { height: 460px; border-radius: 10px; border: 1px solid #c9d4e5; z-index: 1; }
+
+/* --- Score d'exactitude --- */
+.exactitude-box {
+    margin: 18px 0; border: 1.5px solid #c9d4e5; background: #fffdf5;
+    border-radius: 10px; padding: 16px 20px;
+}
+.exactitude-box h2 { font-size: 16px; color: #1f3a5f; margin-bottom: 10px; }
+.jauge { background: #e9eef5; border-radius: 8px; height: 14px; overflow: hidden; }
+.jauge-remplie { height: 100%; border-radius: 8px; background: #1f3a5f; }
+.jauge-haut { background: #1e8449; }
+.jauge-moyen { background: #f0b429; }
+.jauge-bas { background: #c0392b; }
+.liste-criteres { list-style: none; padding: 0; margin: 10px 0 0; }
+.liste-criteres li {
+    display: flex; gap: 8px; align-items: center; font-size: 14px;
+    padding: 5px 0; border-bottom: 1px dashed #eee;
+}
+.liste-criteres li.ok { color: #1e8449; }
+.liste-criteres li.ko { color: #95a5a6; }
+.liste-criteres .pts { margin-left: auto; font-size: 12px; color: #8395a7; }
+
+/* --- Historique du prix + simulateur --- */
+.historique-box, .simulateur-box {
+    margin: 18px 0; border: 1.5px solid #c9d4e5; background: #f7f9fc;
+    border-radius: 10px; padding: 16px 20px;
+}
+.historique-box h2, .simulateur-box h2 { font-size: 16px; color: #1f3a5f; margin-bottom: 8px; }
+#courbe-prix { width: 100%; height: 90px; }
+.ligne-simulateur { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.ligne-simulateur label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+.ligne-simulateur input { width: 110px; }
+.resultat-simulateur { margin-top: 12px; font-size: 15px; line-height: 1.6; }
+
+/* --- Favori, comparateur, signalement (fiche) --- */
+.actions-secondaires { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; align-items: center; }
+.btn-favori, .btn-comparer {
+    display: inline-block; background: #fff; border: 1.5px solid #1f3a5f;
+    color: #1f3a5f; padding: 10px 18px; border-radius: 6px;
+    font-size: 14px; cursor: pointer; text-decoration: none;
+}
+.btn-favori:hover, .btn-comparer:hover { background: #eef4fd; }
+.signalement-box { margin: 14px 0; font-size: 14px; }
+.signalement-box summary { cursor: pointer; color: #c0392b; }
+.signalement-box form { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; max-width: 480px; }
+.btn-signaler {
+    background: #c0392b; color: #fff; border: none; padding: 10px 18px;
+    border-radius: 6px; cursor: pointer; font-size: 14px;
+}
+
+/* --- Recherche avancée --- */
+.bloc-geo {
+    grid-column: 1 / -1; border: 1.5px dashed #c9d4e5; border-radius: 8px;
+    padding: 12px; margin: 0;
+}
+.bloc-geo legend { font-size: 13px; color: #2d5488; font-weight: bold; padding: 0 6px; }
+.bloc-geo .champ { display: inline-block; margin-right: 12px; }
+.btn-geoloc {
+    background: #fff; border: 1.5px solid #1f3a5f; color: #1f3a5f;
+    padding: 9px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+}
+.barre-resultats {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    margin: 16px 0; padding: 12px 16px; background: #f7f9fc;
+    border: 1px solid #e2e8f2; border-radius: 8px;
+}
+.barre-resultats .compteur { margin: 0; font-weight: bold; }
+.vues { display: flex; gap: 6px; }
+.btn-vue {
+    padding: 8px 14px; border: 1px solid #c9d4e5; border-radius: 6px;
+    background: #fff; color: #2d5488; text-decoration: none; font-size: 14px;
+}
+.btn-vue.actif { background: #1f3a5f; color: #fff; border-color: #1f3a5f; }
+.alerte-form { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.alerte-form input[type=text] { padding: 8px 10px; border: 1px solid #c9d4e5; border-radius: 6px; }
+.alerte-form button {
+    background: #1e8449; color: #fff; border: none; padding: 8px 14px;
+    border-radius: 6px; cursor: pointer; font-size: 13px;
+}
+.case-comparaison {
+    display: flex; align-items: center; gap: 6px; font-size: 12px;
+    color: #5b6b80; margin-bottom: 6px; cursor: pointer;
+}
+.case-comparaison input { width: auto; }
+.lien-fiche-entete { text-decoration: none; color: inherit; display: block; }
+.barre-comparateur {
+    position: sticky; bottom: 12px; z-index: 50; margin: 14px auto;
+    width: fit-content; background: #1f3a5f; color: #fff; padding: 12px 20px;
+    border-radius: 30px; display: flex; gap: 12px; align-items: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); font-size: 14px;
+}
+.barre-comparateur .btn-principal { background: #fff; color: #1f3a5f; padding: 8px 16px; }
+
+/* --- Assistant de choix --- */
+.note-reco { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.note {
+    background: #1f3a5f; color: #fff; border-radius: 14px; padding: 4px 12px;
+    font-size: 14px; font-weight: bold;
+}
+.classement { font-size: 20px; font-weight: bold; color: #f0b429; }
+.raisons { list-style: none; padding: 8px 0 0; margin: 8px 0 0; border-top: 1px dashed #e2e8f2; }
+.raisons li { font-size: 13px; color: #1e8449; padding: 3px 0; }
+
+/* --- Estimation --- */
+.estimation-resultat {
+    margin-top: 20px; border: 1.5px solid #b7e4c7; background: #f2fbf5;
+    border-radius: 10px; padding: 20px;
+}
+.estimation-resultat h2 { color: #1e8449; font-size: 17px; }
+.fourchette { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
+.borne {
+    flex: 1; min-width: 160px; background: #fff; border: 1px solid #c9d4e5;
+    border-radius: 8px; padding: 14px; text-align: center; font-size: 20px;
+}
+.borne .etiquette { display: block; font-size: 12px; color: #8395a7; margin-bottom: 6px; }
+.borne-moyen { border-color: #1e8449; box-shadow: 0 0 0 2px #b7e4c7; }
+.borne-moyen strong { color: #1e8449; }
+
+/* --- Comparateur --- */
+.tableau-comparaison { overflow-x: auto; margin: 16px 0; }
+.tableau-comparaison table { border-collapse: collapse; width: 100%; background: #fff; }
+.tableau-comparaison th, .tableau-comparaison td {
+    border: 1px solid #e2e8f2; padding: 10px 12px; font-size: 14px; text-align: left;
+    vertical-align: top;
+}
+.tableau-comparaison thead th { background: #1f3a5f; color: #fff; }
+.tableau-comparaison thead th a { color: #fff; }
+.ligne-note td { background: #fffdf5; }
+.tableau-comparaison .note { font-size: 16px; }
+
+/* --- Signalements (admin) --- */
+.carte-signalement {
+    border: 1.5px solid #f5c6cb; background: #fff8f8; border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 14px;
+}
+.signalement-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.carte-signalement h3 { margin: 6px 0; }
+.actions-signalement { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+
+/* --- Messagerie : photo jointe --- */
+.image-bulle { max-width: 260px; max-height: 200px; border-radius: 8px; display: block; margin-top: 6px; }
+.joindre-photo {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+    color: #2d5488; cursor: pointer; margin-top: 8px;
+}
+.joindre-photo input { font-size: 12px; }
+
+/* --- Accueil : fonctions exclusives --- */
+.grille-fonctions {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px; margin-top: 12px;
+}
+.fonction {
+    background: #f7f9fc; border: 1px solid #e2e8f2; border-left: 4px solid #1f3a5f;
+    border-radius: 6px; padding: 12px 14px; font-size: 14px; color: #4a5a70;
+}
+.fonction strong { color: #1f3a5f; }

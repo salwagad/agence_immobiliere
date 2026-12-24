@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comptes — Administration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">⚙ Administration — Comptes</div>
+    <nav>
+        <a th:href="@{/admin}">Tableau de bord</a>
+        <a th:href="@{/admin/annonces}">Annonces</a>
+        <a th:href="@{/admin/signalements}">
+            🚩 Signalements
+            <span class="badge badge-alerte" th:if="${nbSignalementsOuverts > 0}"
+                  th:text="${nbSignalementsOuverts}">0</span>
+        </a>
+        <a th:href="@{/admin/comptes}">Comptes</a>
+        <a th:href="@{/recherche}">Voir le site</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <p class="fil"><a th:href="@{/admin}">← Tableau de bord</a></p>
+    <h1>Comptes utilisateurs</h1>
+    <p class="sous-titre">
+        La désactivation empêche la connexion sans supprimer l'historique.
+        Créez de nouveaux comptes depuis le <a th:href="@{/admin}">tableau de bord</a>.
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <table class="tableau" th:if="${!comptes.isEmpty()}">
+        <tr>
+            <th>Nom</th>
+            <th>E-mail</th>
+            <th>Profil</th>
+            <th>Etat</th>
+            <th>Inscrit le</th>
+            <th>Action</th>
+        </tr>
+        <tr th:each="c : ${comptes}">
+            <td th:text="${c.nom}">Nom</td>
+            <td th:text="${c.email}">Email</td>
+            <td>
+                <span class="badge badge-valide" th:if="${c.role.name() == 'ADMIN'}">ADMIN</span>
+                <span class="badge badge-attente" th:if="${c.role.name() == 'PROPRIETAIRE'}">
+                    PROPRIETAIRE
+                </span>
+                <span class="badge badge-annule" th:if="${c.role.name() == 'CLIENT'}">CLIENT</span>
+            </td>
+            <td>
+                <span class="badge badge-valide" th:if="${c.actif}">ACTIF</span>
+                <span class="badge badge-refus" th:unless="${c.actif}">DÉSACTIVÉ</span>
+            </td>
+            <td class="micro" th:text="${#temporals.format(c.dateInscription, 'dd/MM/yyyy')}">Date</td>
+            <td>
+                <form th:if="${c.actif}"
+                      th:action="@{/admin/utilisateurs/{id}/desactiver(id=${c.id})}"
+                      method="post" class="inline">
+                    <button class="btn-mini btn-danger" type="submit">⛔ Désactiver</button>
+                </form>
+                <form th:unless="${c.actif}"
+                      th:action="@{/admin/utilisateurs/{id}/activer(id=${c.id})}"
+                      method="post" class="inline">
+                    <button class="btn-mini" type="submit">✅ Réactiver</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+</body>
+</html>

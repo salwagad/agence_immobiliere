@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annonces — Administration</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">⚙ Administration — Annonces</div>
+    <nav>
+        <a th:href="@{/admin}">Tableau de bord</a>
+        <a th:href="@{/admin/annonces}">Annonces</a>
+        <a th:href="@{/admin/signalements}">
+            🚩 Signalements
+            <span class="badge badge-alerte" th:if="${nbSignalementsOuverts > 0}"
+                  th:text="${nbSignalementsOuverts}">0</span>
+        </a>
+        <a th:href="@{/admin/comptes}">Comptes</a>
+        <a th:href="@{/recherche}">Voir le site</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <p class="fil"><a th:href="@{/admin}">← Tableau de bord</a></p>
+    <h1>Toutes les annonces</h1>
+    <p class="sous-titre">
+        Modération : retirez une annonce abusive. Les annonces conclues
+        (louées / vendues) ont déjà été retirées de la recherche par
+        leur propriétaire.
+    </p>
+
+    <div class="succes" th:if="${succes}" th:text="${succes}">Succès</div>
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <p class="vide" th:if="${annonces.isEmpty()}">Aucune annonce publiée.</p>
+
+    <table class="tableau" th:if="${!annonces.isEmpty()}">
+        <tr>
+            <th>Annonce</th>
+            <th>Prix</th>
+            <th>Propriétaire</th>
+            <th>Statut</th>
+            <th>Fiabilité</th>
+            <th>Publication</th>
+            <th>Action</th>
+        </tr>
+        <tr th:each="b : ${annonces}">
+            <td>
+                <a class="lien" th:href="@{/biens/{id}(id=${b.id})}"
+                   th:text="${b.titre}">Titre</a>
+                <div class="micro" th:text="${b.adresse.formatComplete()}">Adresse</div>
+                <div class="micro">
+                    📷 <span th:text="${b.photos.size()}">0</span> photo(s)
+                    · 👁 <span th:text="${b.vues}">0</span> vue(s)
+                </div>
+            </td>
+            <td>
+                <strong th:text="${#numbers.formatDecimal(b.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+            </td>
+            <td class="micro">
+                <span th:text="${b.proprietaire.nom}">Nom</span><br>
+                📞 <span th:text="${b.telephone}">00000000</span>
+            </td>
+            <td>
+                <span class="badge"
+                      th:classappend="${b.statut.name() == 'DISPONIBLE'} ? 'badge-valide'
+                                     : (${b.statut.name() == 'ARCHIVE'} ? 'badge-annule' : 'badge-refus')"
+                      th:text="${b.statut}">DISPONIBLE</span>
+            </td>
+            <td>
+                <span class="badge"
+                      th:classappend="${b.verifiee} ? 'badge-valide' : 'badge-attente'"
+                      th:text="${b.verifiee} ? '✅ Vérifiée' : '— non vérifiée'">Verification</span>
+                <form th:action="@{/admin/annonces/{id}/verifier(id=${b.id})}"
+                      method="post" class="inline">
+                    <button class="btn-mini" type="submit"
+                            th:text="${b.verifiee} ? 'Retirer le badge' : '✅ Vérifier'">Verifier</button>
+                </form>
+            </td>
+            <td class="micro" th:text="${#temporals.format(b.dateCreation, 'dd/MM/yyyy')}">Date</td>
+            <td>
+                <form th:if="${b.statut.name() != 'ARCHIVE'}"
+                      th:action="@{/admin/annonces/{id}/archiver(id=${b.id})}"
+                      method="post" class="inline">
+                    <button class="btn-mini btn-danger" type="submit">📤 Retirer</button>
+                </form>
+                <span class="micro" th:if="${b.statut.name() == 'ARCHIVE'}">— retirée —</span>
+            </td>
+        </tr>
+    </table>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+</body>
+</html>

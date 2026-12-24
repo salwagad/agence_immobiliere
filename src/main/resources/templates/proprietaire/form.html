@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:if="${mode == 'nouveau'}">Publier une annonce</title>
+    <title th:unless="${mode == 'nouveau'}">Modifier une annonce</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!-- Carte interactive (localisation exacte) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏠 Espace propriétaire</div>
+    <nav>
+        <a th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:href="@{/recherche}">Voir le site</a>
+        <a th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <p class="fil"><a th:href="@{/proprietaire}">← Mes annonces</a></p>
+
+    <h1 th:if="${mode == 'nouveau'}">Publier une annonce</h1>
+    <h1 th:unless="${mode == 'nouveau'}">Modifier l'annonce</h1>
+    <p class="sous-titre">
+        Annonce <strong>précise et complète</strong> : photos, position exacte
+        sur la carte, équipements et caractéristiques. Plus l'annonce est
+        détaillée, plus elle est <strong>fiable et consultée</strong>.
+    </p>
+
+    <div class="bloc-formulaire">
+        <form class="formulaire-grille"
+              th:action="${mode == 'nouveau'} ? @{/proprietaire/biens}
+                          : @{/proprietaire/biens/{id}(id=${bien.id})}"
+              method="post" th:object="${bien}" enctype="multipart/form-data">
+
+            <!-- ============ 1. PRÉSENTATION ============ -->
+            <h2 class="section-form">1️⃣ Présentation du bien</h2>
+
+            <div class="champ champ-large">
+                <label for="titre">Titre de l'annonce *</label>
+                <input type="text" id="titre" th:field="*{titre}"
+                       placeholder="ex. Maison familiale a Nabeul" required>
+            </div>
+
+            <div class="champ champ-large">
+                <label for="description">Description détaillée</label>
+                <textarea id="description" th:field="*{description}" rows="4"
+                          placeholder="Decrivez le bien, l'envirement, les atouts... (100 caracteres + = annonce plus fiable)"></textarea>
+            </div>
+
+            <div class="champ">
+                <label for="prix">Prix (DT) * — doit etre &gt; 0</label>
+                <input type="number" id="prix" th:field="*{prix}" min="0.01" step="0.01"
+                       placeholder="300" required>
+            </div>
+
+            <div class="champ">
+                <label for="typeBien">Type de bien *</label>
+                <select id="typeBien" th:field="*{typeBien}" required>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                </select>
+            </div>
+
+            <div class="champ">
+                <label for="surface">Surface (m²) * — doit etre &gt; 0</label>
+                <input type="number" id="surface" th:field="*{surface}" min="0.01" step="0.01"
+                       placeholder="140" required>
+            </div>
+
+            <div class="champ">
+                <label for="nbPieces">Nombre de pieces</label>
+                <input type="number" id="nbPieces" th:field="*{nbPieces}" min="0"
+                       placeholder="4">
+            </div>
+
+            <div class="champ">
+                <label for="nbSallesBain">Salles de bain</label>
+                <input type="number" id="nbSallesBain" th:field="*{nbSallesBain}" min="0"
+                       placeholder="2">
+            </div>
+
+            <div class="champ">
+                <label for="etage">Etage (si appartement)</label>
+                <input type="number" id="etage" th:field="*{etage}"
+                       placeholder="3">
+            </div>
+
+            <div class="champ">
+                <label for="anneeConstruction">Annee de construction</label>
+                <input type="number" id="anneeConstruction" th:field="*{anneeConstruction}"
+                       min="1900" max="2100" placeholder="2005">
+            </div>
+
+            <!-- ============ 2. PHOTOS ============ -->
+            <h2 class="section-form">2️⃣ Photos du bien (1 à 8)</h2>
+
+            <div class="champ champ-large">
+                <label for="fichiers">Ajouter des photos (jpg, png, webp — 5 Mo max chacune) *</label>
+                <input type="file" id="fichiers" name="fichiers"
+                       accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                <p class="aide">
+                    Les annonces avec <strong>3 photos ou plus</strong> obtiennent
+                    un score de fiabilité plus élevé. La 1re photo sert de vignette.
+                </p>
+                <div class="apercu-photos" id="apercu"></div>
+                <!-- Photos deja en ligne (mode modification) -->
+                <div class="apercu-photos" th:if="${bien.photos != null and !bien.photos.isEmpty()}">
+                    <img th:each="p : ${bien.photos}" th:src="@{'/uploads/' + ${p}}"
+                         alt="Photo en ligne" class="vignette">
+                </div>
+            </div>
+
+            <!-- ============ 3. LOCALISATION ============ -->
+            <h2 class="section-form">3️⃣ Localisation exacte</h2>
+
+            <div class="champ">
+                <label for="adresse.rue">Rue</label>
+                <input type="text" id="adresse.rue" th:field="*{adresse.rue}"
+                       placeholder="12 rue de la Corniche">
+            </div>
+
+            <div class="champ">
+                <label for="adresse.codePostal">Code postal</label>
+                <input type="text" id="adresse.codePostal" th:field="*{adresse.codePostal}"
+                       placeholder="8000">
+            </div>
+
+            <div class="champ">
+                <label for="adresse.ville">Ville *</label>
+                <input type="text" id="adresse.ville" th:field="*{adresse.ville}"
+                       placeholder="Nabeul" required>
+            </div>
+
+            <div class="champ">
+                <label for="adresse.pays">Pays</label>
+                <input type="text" id="adresse.pays" th:field="*{adresse.pays}"
+                       placeholder="Tunisie">
+            </div>
+
+            <div class="champ champ-large">
+                <label>Position exacte sur la carte * — cliquez pour placer le bien</label>
+                <div id="carte-publication" class="carte-form"></div>
+                <input type="hidden" id="latitude" th:field="*{latitude}">
+                <input type="hidden" id="longitude" th:field="*{longitude}">
+                <p class="aide" id="aide-carte">
+                    La position permet aux acheteurs de trouver votre bien
+                    <strong>et d'afficher la carte sur l'annonce</strong>.
+                </p>
+            </div>
+
+            <!-- ============ 4. ÉQUIPEMENTS ============ -->
+            <h2 class="section-form">4️⃣ Équipements et atouts</h2>
+
+            <div class="champ champ-large">
+                <label>Cochez ce que propose le bien</label>
+                <div class="grille-equipements">
+                    <label class="case-equipement" th:each="e : ${equipementsDisponibles}">
+                        <input type="checkbox" name="equipements" th:value="${e}"
+                               th:checked="${bien.equipements != null and bien.equipements.contains(e)}">
+                        <span th:text="${e}">Ascenseur</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- ============ 5. CONTACT ============ -->
+            <h2 class="section-form">5️⃣ Votre contact direct</h2>
+
+            <div class="champ">
+                <label for="telephone">Votre telephone * (affiche sur l'annonce)</label>
+                <input type="text" id="telephone" th:field="*{telephone}"
+                       placeholder="22123456" required>
+            </div>
+
+            <div class="champ">
+                <label for="whatsapp">Votre WhatsApp (optionnel — bouton vert)</label>
+                <input type="text" id="whatsapp" th:field="*{whatsapp}"
+                       placeholder="98123456">
+            </div>
+
+            <div class="champ champ-large">
+                <button type="submit" th:if="${mode == 'nouveau'}">🚀 Publier l'annonce</button>
+                <button type="submit" th:unless="${mode == 'nouveau'}">
+                    💾 Enregistrer les modifications
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <p class="aide">
+        L'annonce est publiée <strong>immédiatement</strong> dans la recherche
+        (statut DISPONIBLE). Vous pouvez la modifier, la retirer ou la marquer
+        louée/vendue à tout moment depuis « Mes annonces ».
+    </p>
+</main>
+
+<footer class="pied">TP 22 — Agence immobilière en ligne, sans intermédiaire</footer>
+
+<script>
+    // ---- Carte : clique = position exacte du bien ----
+    const latDefaut = 36.45, lngDefaut = 10.45; // centre Tunisie
+    const latSaisie = document.getElementById('latitude').value;
+    const lngSaisie = document.getElementById('longitude').value;
+    const carte = L.map('carte-publication').setView(
+        [latSaisie ? parseFloat(latSaisie) : latDefaut,
+         lngSaisie ? parseFloat(lngSaisie) : lngDefaut], 11);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(carte);
+
+    let marqueur = null;
+    function placer(lat, lng) {
+        document.getElementById('latitude').value = lat.toFixed(6);
+        document.getElementById('longitude').value = lng.toFixed(6);
+        if (marqueur) carte.removeLayer(marqueur);
+        marqueur = L.marker([lat, lng]).addTo(carte);
+        document.getElementById('aide-carte').innerHTML =
+            '✅ Position enregistrée : <strong>' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '</strong>';
+    }
+    carte.on('click', e => placer(e.latlng.lat, e.latlng.lng));
+    if (latSaisie && lngSaisie) placer(parseFloat(latSaisie), parseFloat(lngSaisie));
+
+    // ---- Apercu des photos selectionnees ----
+    document.getElementById('fichiers').addEventListener('change', function () {
+        const apercu = document.getElementById('apercu');
+        apercu.innerHTML = '';
+        Array.from(this.files).slice(0, 8).forEach(f => {
+            const img = document.createElement('img');
+            img.className = 'vignette';
+            img.src = URL.createObjectURL(f);
+            apercu.appendChild(img);
+        });
+    });
+</script>
+
+</body>
+</html>

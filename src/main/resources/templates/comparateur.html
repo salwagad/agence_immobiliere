@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparateur de biens — Agence immobilière</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">⚖️ Comparateur de biens</div>
+    <nav>
+        <a th:href="@{/}">Accueil</a>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/assistant}">🤖 Assistant</a>
+        <a th:if="${connecte and estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${connecte}" th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:if="${!connecte}" th:href="@{/login}">Connexion</a>
+        <a th:if="${connecte}" th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>⚖️ Comparateur de biens</h1>
+
+    <div class="erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+
+    <p class="succes" th:if="${verdict}" th:text="${verdict}">Verdict</p>
+
+    <div class="tableau-comparaison" th:if="${selection != null and !selection.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>Critère</th>
+                <th th:each="b : ${selection}">
+                    <a th:href="@{/biens/{id}(id=${b.id})}" th:text="${b.titre}">Annonce</a>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Prix</td>
+                <td th:each="b : ${selection}">
+                    <strong th:text="${#numbers.formatDecimal(b.prix, 1, 'POINT', 0, 'COMMA')}">0</strong> DT
+                </td>
+            </tr>
+            <tr>
+                <td>Surface</td>
+                <td th:each="b : ${selection}">
+                    <span th:text="${b.surface}">0</span> m²
+                </td>
+            </tr>
+            <tr>
+                <td>Prix au m²</td>
+                <td th:each="b : ${selection}">
+                    <span th:text="${#numbers.formatDecimal(b.prixParM2(), 1, 'POINT', 0, 'COMMA')}">0</span> DT/m²
+                </td>
+            </tr>
+            <tr>
+                <td>Pièces / Type</td>
+                <td th:each="b : ${selection}">
+                    <span th:text="${b.nbPieces}">0</span> p. · <span th:text="${b.typeBien}">TYPE</span>
+                </td>
+            </tr>
+            <tr>
+                <td>Équipements</td>
+                <td th:each="b : ${selection}">
+                    <span th:if="${b.equipements.isEmpty()}">—</span>
+                    <span th:each="e : ${b.equipements}" class="etag-equipement" th:text="${e}">e</span>
+                </td>
+            </tr>
+            <tr>
+                <td>Fiabilité (score exactitude)</td>
+                <td th:each="b : ${selection}">
+                    <strong th:text="${scoresExactitude[b.id]} + '/100'">0</strong>
+                </td>
+            </tr>
+            <tr class="ligne-note">
+                <td>🏆 Note globale</td>
+                <td th:each="b : ${selection}">
+                    <strong class="note" th:text="${notes[b.id]} + '/100'">0</strong>
+                </td>
+            </tr>
+            <tr>
+                <td>Contact direct</td>
+                <td th:each="b : ${selection}">
+                    📞 <span th:text="${b.telephone}">00000000</span>
+                </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td th:each="b : ${selection}">
+                    <a class="btn-principal" th:href="@{/biens/{id}(id=${b.id})}">Voir →</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="aide">
+            Note globale = rapport surface/prix (40 pts) + cohérence avec
+            le marché (30 pts) + fiabilité de l'annonce (30 pts).
+            Marché de référence de la comparaison :
+            <strong th:text="${moyenneM2}">0</strong> DT/m².
+        </p>
+    </div>
+
+    <p class="aide">
+        💡 Cochez 2 à 4 annonces dans les résultats de recherche
+        puis cliquez sur « Comparer ».
+    </p>
+    <a class="btn-principal" th:href="@{/recherche}">← Retour à la recherche</a>
+</main>
+
+<footer class="pied">TP 22 — Application de gestion d'une agence immobilière</footer>
+
+</body>
+</html>

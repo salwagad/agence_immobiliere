@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agence immobilière — Accueil</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header class="bandeau">
+    <div class="logo">🏛 Agence Immobilière</div>
+    <nav>
+        <a th:href="@{/recherche}">Rechercher</a>
+        <a th:href="@{/assistant}">🤖 Assistant</a>
+        <a th:href="@{/estimation}">💰 Estimation</a>
+        <a th:if="${connecte and estProprietaire}" th:href="@{/proprietaire}">Mes annonces</a>
+        <a th:if="${connecte}" th:href="@{/favoris}">⭐ Favoris</a>
+        <a th:if="${connecte}" th:href="@{/messages}">
+            💬 Messages
+            <span class="badge" th:if="${nonLues > 0}" th:text="${nonLues}">0</span>
+        </a>
+        <a th:if="${connecte and estAdmin}" th:href="@{/admin}">Admin</a>
+        <a th:if="${!connecte}" th:href="@{/login}">Connexion</a>
+        <a th:if="${connecte}" th:href="@{/logout}">Déconnexion</a>
+    </nav>
+</header>
+
+<main class="contenu">
+    <h1>La plateforme immobilière sans intermédiaire</h1>
+    <p class="sous-titre">
+        Le propriétaire publie son annonce avec son numéro et son WhatsApp.
+        Vous trouvez l'offre, vous le contactez <strong>directement</strong> —
+        par appel, WhatsApp ou message sur le site. Vous vous mettez d'accord,
+        l'annonce est retirée. Simple, rapide, sans agent.
+    </p>
+
+    <div class="cartes">
+        <a class="carte" th:href="@{/recherche}">
+            <h2>🔍 Recherche avancée</h2>
+            <p>Ville, budget, type, pièces, surface — et surtout
+               <strong>« les plus proches d'un point »</strong> avec carte
+               et tri par distance. Consultation ouverte, sans compte.</p>
+        </a>
+
+        <a class="carte" th:href="@{/assistant}">
+            <h2>🤖 Assistant de choix</h2>
+            <p>Trois questions (budget, ville, profil) et l'assistant
+               classe les biens par pertinence <strong>avec les raisons</strong>
+               : il vous aide à choisir le bon bien.</p>
+        </a>
+
+        <a class="carte" th:href="@{/estimation}">
+            <h2>💰 Estimation en ligne</h2>
+            <p>Combien vaut ce bien ? Une fourchette de prix calculée
+               sur le <strong>marché réel</strong> des annonces de la ville.</p>
+        </a>
+
+        <a class="carte" th:href="@{/inscription}">
+            <h2>🏠 J'ai une maison à louer / vendre</h2>
+            <p>Créez votre compte propriétaire : annonce avec
+               <strong>photos, position sur la carte, équipements</strong> —
+               les intéressés vous appellent directement.</p>
+        </a>
+
+        <a class="carte" th:href="@{/messages}">
+            <h2>💬 Messagerie avec photos</h2>
+            <p>Échangez directement avec le vendeur ou l'acheteur,
+               <strong>texte et photos jointes</strong>. Tout est enregistré.</p>
+        </a>
+
+        <a class="carte" th:href="@{/login}">
+            <h2>⚙ Administration</h2>
+            <p>Comptes, <strong>signalements d'annonces fausses</strong>,
+               vérification des annonces et statistiques — le gardien du site,
+               pas un intermédiaire.</p>
+        </a>
+    </div>
+
+    <!-- Bandeau des fonctions exclusives -->
+    <h2 class="titre-section">Ce que vous ne trouvez nulle part ailleurs</h2>
+    <div class="grille-fonctions">
+        <div class="fonction">📊 <strong>Radar de prix</strong> — « -18 % sous le prix moyen de la ville » calculé en direct</div>
+        <div class="fonction">🔍 <strong>Score d'exactitude</strong> — 0-100 : ce qui a été vérifié dans chaque annonce</div>
+        <div class="fonction">💹 <strong>Historique du prix</strong> — courbe d'évolution + badge « prix en baisse »</div>
+        <div class="fonction">⚖️ <strong>Comparateur</strong> — cochez 2 à 4 biens, verdict « meilleure affaire »</div>
+        <div class="fonction">🔔 <strong>Alertes e-mail</strong> — enregistrez une recherche, soyez le premier prévenu</div>
+        <div class="fonction">⭐ <strong>Favoris</strong> — vos coups de cœur sauvegardés</div>
+        <div class="fonction">🏦 <strong>Simulateur de crédit</strong> — mensualité estimée avant d'appeler</div>
+        <div class="fonction">👁 <strong>Compteur de vues</strong> — le propriétaire suit la performance de son annonce</div>
+    </div>
+</main>
+
+<footer class="pied">
+    TP 22 — Application de gestion d'une agence immobilière ·
+    Java 21 · Spring Boot · Tomcat 10 · MySQL
+</footer>
+
+</body>
+</html>

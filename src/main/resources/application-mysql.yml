@@ -1,0 +1,35 @@
+# Profil MySQL 8 — cahier des charges §4.2 (contrainte C02).
+# Activation :
+#   - IntelliJ : Run Configuration -> Active profiles : "mysql"
+#   - ligne de commande : mvnw spring-boot:run "-Dspring-boot.run.profiles=mysql"
+# Profil MySQL 8 — cahier des charges §4.2 (contrainte C02).
+# Activation :
+#   - IntelliJ : Run Configuration -> Active profiles : "mysql"
+#   - ligne de commande : mvnw spring-boot:run "-Dspring-boot.run.profiles=mysql"
+#   - en production (Render / Railway) : SPRING_PROFILES_ACTIVE=mysql
+#     et les variables d'environnement DB_URL / DB_USER / DB_PASSWORD.
+spring:
+  datasource:
+    # Local par defaut ; sur la plateforme, DB_URL pointe vers l'instance MySQL
+    # (Render / Railway / Aiven) via une variable d'environnement.
+    url: ${DB_URL:jdbc:mysql://localhost:3306/agence_immobiliere?createDatabaseIfNotExist=true&serverTimezone=UTC&characterEncoding=utf8}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # Robustesse en ligne : attente de la base au demarrage + timeout
+    hikari:
+      initialization-fail-timeout: 60000
+      connection-timeout: 10000
+
+  jpa:
+    hibernate:
+      ddl-auto: update        # creation / mise a jour du schema
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  h2:
+    console:
+      enabled: false
