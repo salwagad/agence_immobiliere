@@ -112,7 +112,7 @@
           <div class="badge">🔒 <b>Spring Security</b></div>
           <div class="badge">🐳 <b>Docker</b> · Render</div>
         </div>
-        <p class="mini">Réalisé par Salwa Gadhgadhi &amp; Rawen El Kribi — Encadré par le Département Informatique</p>
+        <p class="mini">Réalisé par Salwa Gadhgadhi — Encadré par le Département Informatique</p>
       </div>
       <div class="hero-photo-wrap">
         <img class="hero-photo" src="photo-salwa.jpg" alt="Salwa Gadhgadhi" />
@@ -266,13 +266,12 @@
     </div>
   </section>
   <!-- 9. DEMO VIDEO -->
-  <section class="slide">
+  <section class="slide" id="slide-demo">
     <div class="topbar"><div class="brand"><span class="dot"></span>ImmoDirect</div><div class="pill">08 · Démonstration</div></div>
     <div class="kicker">L'application en action</div>
     <h2>Démonstration <span class="accent">ImmoDirect</span></h2>
-    <p class="subtitle">Parcours réel : accueil, recherche sur carte, fiche détaillée, outils d'aide, contact propriétaire, espace propriétaire & admin.</p>
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;">
-      <video class="screenshot" style="max-height:58vh;width:auto;max-width:100%;background:#000" controls>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;margin-top:10px;">
+      <video id="demoVideo" class="screenshot" style="width:min(100%, 1380px);max-height:74vh;height:auto;background:#000" controls autoplay muted playsinline preload="auto">
         <source src="demo.mp4" type="video/mp4">
         Votre navigateur ne supporte pas la vidéo.
       </video>
@@ -336,7 +335,7 @@
         <div class="card"><h3>🚀 Perspectives</h3><p>Messagerie temps réel, vérification d'identité, recommandation IA, appli mobile.</p></div>
       </div>
       <p class="footer-note" style="margin-top:28px;font-size:16px;color:#d7e6f7">Merci pour votre attention — <b style="color:var(--accent)">des questions ?</b></p>
-      <p class="mini">Salwa Gadhgadhi &amp; Rawen El Kribi · ITEAM University · 2026–2027</p>
+      <p class="mini">Salwa Gadhgadhi · ITEAM University · 2026–2027</p>
     </div>
   </section>
 
@@ -356,6 +355,7 @@
   const slides = Array.from(document.querySelectorAll('.slide'));
   const progress = document.getElementById('progress');
   const counter = document.getElementById('counter');
+  const demoVideo = document.getElementById('demoVideo');
   let i = 0;
   slides.forEach((_, idx) => {
     const s = document.createElement('div');
@@ -364,11 +364,21 @@
     progress.appendChild(s);
   });
   const segs = Array.from(document.querySelectorAll('.seg'));
+  function handleVideo(slide){
+    if (!demoVideo) return;
+    if (slide && slide.id === 'slide-demo') {
+      const p = demoVideo.play();
+      if (p && p.catch) p.catch(() => { /* autoplay peut etre bloque : le bouton lecture reste disponible */ });
+    } else {
+      demoVideo.pause();
+    }
+  }
   function go(n){
     i = (n + slides.length) % slides.length;
     slides.forEach((sl, idx) => sl.classList.toggle('active', idx === i));
     segs.forEach((sg, idx) => sg.classList.toggle('active', idx === i));
     counter.textContent = (i+1) + ' / ' + slides.length;
+    handleVideo(slides[i]);
   }
   document.getElementById('next').addEventListener('click', () => go(i+1));
   document.getElementById('prev').addEventListener('click', () => go(i-1));
