@@ -34,7 +34,8 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/", "/recherche", "/biens/**", "/css/**", "/error",
                         "/login", "/inscription", "/uploads/**",
-                        "/estimation", "/assistant", "/comparateur").permitAll()
+                        "/estimation", "/assistant", "/comparateur",
+                        "/presentation/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/proprietaire/**").hasAnyRole("PROPRIETAIRE", "ADMIN")
                 .requestMatchers("/messages/**").hasAnyRole("CLIENT", "PROPRIETAIRE")
